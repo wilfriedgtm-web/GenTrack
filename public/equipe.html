@@ -232,6 +232,10 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 }
 .eq-refresh-btn:active{background:var(--amber-pale)}
 .eq-refresh-dot{width:7px;height:7px;border-radius:50%;background:var(--vert);flex-shrink:0}
+.eq-sig-tech-btn{
+  background:var(--amber);color:var(--dark);border:none;border-radius:8px;
+  font-size:12px;font-weight:800;cursor:pointer;padding:8px 12px;white-space:nowrap;flex-shrink:0;
+}
 
 /* ── Barre bas fixe (signalement) ── */
 .eq-bottombar{
@@ -329,6 +333,8 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
       <span class="eq-refresh-dot" id="eq-live-dot"></span>
       <span id="eq-last-update">Mise à jour…</span>
     </div>
+    <!-- Bouton signalement compact pour tech (ne cache pas le rapport) -->
+    <button id="eq-sig-tech-btn" class="eq-sig-tech-btn" onclick="_ouvrirSignalement()" style="display:none">＋ Signaler</button>
     <button class="eq-refresh-btn" onclick="_loadSignalements()">↻ Actualiser</button>
   </div>
 
@@ -339,8 +345,8 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 
   <div class="eq-bottom"></div>
 
-  <!-- Barre bas — Signalement -->
-  <div class="eq-bottombar">
+  <!-- Barre bas — Signalement (non-tech uniquement) -->
+  <div class="eq-bottombar" id="eq-bottombar" style="display:none">
     <button class="eq-fab-btn" onclick="_ouvrirSignalement()">
       <span>＋</span><span>Nouveau signalement</span>
     </button>
@@ -543,6 +549,18 @@ function _showMain(){
   var badge=document.getElementById('eq-main-badge');
   badge.textContent=BADGE_LABELS[_user.role]||_user.role||'Contact';
   badge.className='eq-badge '+(isResp?'eq-badge-resp':(isTechRole?'eq-badge-tech':'eq-badge-dem'));
+  // Barre bas : plein pour non-tech, compact pour tech
+  var sigBar=document.getElementById('eq-bottombar');
+  var sigTechBtn=document.getElementById('eq-sig-tech-btn');
+  if(isTechRole){
+    sigBar.style.display='none';
+    sigTechBtn.style.display='';
+    document.querySelector('.eq-bottom').style.height='20px';
+  } else {
+    sigBar.style.display='';
+    sigTechBtn.style.display='none';
+    document.querySelector('.eq-bottom').style.height='calc(env(safe-area-inset-bottom,0px)+82px)';
+  }
   _show('eq-main');
   _loadSignalements();
   // Auto-refresh every 30s
