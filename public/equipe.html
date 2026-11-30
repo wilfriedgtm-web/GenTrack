@@ -233,20 +233,27 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 .eq-refresh-btn:active{background:var(--amber-pale)}
 .eq-refresh-dot{width:7px;height:7px;border-radius:50%;background:var(--vert);flex-shrink:0}
 
-/* ── FAB ── */
-.eq-fab{
-  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px)+22px);right:16px;
-  width:58px;height:58px;border-radius:50%;
-  background:var(--amber);color:var(--dark);
-  border:none;cursor:pointer;font-size:26px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 20px rgba(232,160,32,.5);
-  z-index:50;transition:transform .15s,box-shadow .15s;
+/* ── Barre bas fixe (signalement) ── */
+.eq-bottombar{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:10px 14px calc(env(safe-area-inset-bottom,0px)+10px);
+  background:rgba(244,245,250,.95);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-top:1.5px solid var(--border);
+  z-index:50;
 }
-.eq-fab:active{transform:scale(.9);box-shadow:0 2px 10px rgba(232,160,32,.4)}
+.eq-fab-btn{
+  width:100%;padding:14px;border:none;border-radius:var(--radius-sm);
+  background:var(--amber);color:var(--dark);
+  font-size:15px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 2px 12px rgba(232,160,32,.35);
+  transition:background .15s,transform .1s;
+}
+.eq-fab-btn:active{background:var(--amber-dark);transform:scale(.98)}
 
 /* ── Bottom padding ── */
-.eq-bottom{height:calc(env(safe-area-inset-bottom,0px)+88px)}
+.eq-bottom{height:calc(env(safe-area-inset-bottom,0px)+82px)}
 
 /* ── Invalid ── */
 .eq-invalid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center}
@@ -332,8 +339,12 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 
   <div class="eq-bottom"></div>
 
-  <!-- FAB ＋ Signalement -->
-  <button class="eq-fab" onclick="_ouvrirSignalement()" title="Nouveau signalement">＋</button>
+  <!-- Barre bas — Signalement -->
+  <div class="eq-bottombar">
+    <button class="eq-fab-btn" onclick="_ouvrirSignalement()">
+      <span>＋</span><span>Nouveau signalement</span>
+    </button>
+  </div>
 </div>
 
 <!-- ── Modal Affecter ── -->
