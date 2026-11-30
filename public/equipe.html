@@ -39,6 +39,7 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 .eq-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid;cursor:default}
 .eq-badge-tech{background:rgba(27,122,74,.25);border-color:rgba(168,222,192,.35);color:#7EE8A2}
 .eq-badge-resp{background:rgba(232,160,32,.2);border-color:rgba(245,208,128,.35);color:var(--amber)}
+.eq-badge-dem{background:rgba(99,102,241,.18);border-color:rgba(165,180,252,.35);color:#A5B4FC}
 .eq-change-link{font-size:11px;color:rgba(255,255,255,.4);text-decoration:underline;cursor:pointer;background:none;border:none;padding:0}
 
 /* ── KPIs ── */
@@ -110,6 +111,14 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
   transition:background .15s;
 }
 .eq-btn-aff:active{background:#DBEAFE}
+.eq-btn-rapport{
+  flex:1;padding:12px 10px;border:none;border-left:1.5px solid var(--border);cursor:pointer;
+  background:var(--amber-pale);color:var(--amber-dark);
+  font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .15s;
+}
+.eq-btn-rapport:active{background:#FDE68A}
 
 /* ── Identification screen ── */
 .eq-id-screen{padding:0 0 calc(env(safe-area-inset-bottom,0px)+24px)}
@@ -211,12 +220,33 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 .eq-empty-section{text-align:center;padding:16px;color:var(--text3);font-size:13px}
 
 /* ── Rafraîchir ── */
-.eq-refresh-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px 0;color:var(--text3);font-size:11px}
-.eq-refresh-btn{background:none;border:none;color:var(--amber);font-size:11px;font-weight:700;cursor:pointer;padding:0}
-.eq-refresh-dot{width:6px;height:6px;border-radius:50%;background:var(--vert);flex-shrink:0}
+.eq-refresh-row{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
+.eq-refresh-info{display:flex;align-items:center;gap:7px;flex:1;min-width:0;color:var(--text3);font-size:12px;overflow:hidden}
+.eq-refresh-btn{
+  display:flex;align-items:center;gap:5px;
+  background:var(--white);border:1.5px solid var(--amber-border);border-radius:8px;
+  color:var(--amber-dark);font-size:13px;font-weight:700;cursor:pointer;
+  padding:9px 14px;white-space:nowrap;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+  flex-shrink:0;
+}
+.eq-refresh-btn:active{background:var(--amber-pale)}
+.eq-refresh-dot{width:7px;height:7px;border-radius:50%;background:var(--vert);flex-shrink:0}
+
+/* ── FAB ── */
+.eq-fab{
+  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px)+22px);right:16px;
+  width:58px;height:58px;border-radius:50%;
+  background:var(--amber);color:var(--dark);
+  border:none;cursor:pointer;font-size:26px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(232,160,32,.5);
+  z-index:50;transition:transform .15s,box-shadow .15s;
+}
+.eq-fab:active{transform:scale(.9);box-shadow:0 2px 10px rgba(232,160,32,.4)}
 
 /* ── Bottom padding ── */
-.eq-bottom{height:calc(env(safe-area-inset-bottom,0px)+32px)}
+.eq-bottom{height:calc(env(safe-area-inset-bottom,0px)+88px)}
 
 /* ── Invalid ── */
 .eq-invalid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center}
@@ -288,8 +318,10 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
 
   <!-- Refresh row -->
   <div class="eq-refresh-row">
-    <span class="eq-refresh-dot" id="eq-live-dot"></span>
-    <span id="eq-last-update">Mise à jour…</span>
+    <div class="eq-refresh-info">
+      <span class="eq-refresh-dot" id="eq-live-dot"></span>
+      <span id="eq-last-update">Mise à jour…</span>
+    </div>
     <button class="eq-refresh-btn" onclick="_loadSignalements()">↻ Actualiser</button>
   </div>
 
@@ -299,6 +331,9 @@ body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI
   </div>
 
   <div class="eq-bottom"></div>
+
+  <!-- FAB ＋ Signalement -->
+  <button class="eq-fab" onclick="_ouvrirSignalement()" title="Nouveau signalement">＋</button>
 </div>
 
 <!-- ── Modal Affecter ── -->
@@ -408,7 +443,7 @@ async function init(){
 
   // Load contacts + prestataires in parallel
   var [contacts,prests]=await Promise.all([
-    supa('contacts','site_id=eq.'+_siteId+'&actif=eq.true&role=in.(technicien,resp_tech)&order=nom.asc&select=id,nom,role,whatsapp'),
+    supa('contacts','site_id=eq.'+_siteId+'&actif=eq.true&order=nom.asc&select=id,nom,role,whatsapp'),
     supa('prestataires','site_id=eq.'+_siteId+'&actif=eq.true&order=nom.asc&select=id,nom,telephone,specialite,email')
   ]);
   _contacts=contacts||[];
@@ -446,14 +481,16 @@ function _renderContactList(q){
   var filtered=_contacts.filter(function(c){
     return !q||c.nom.toLowerCase().includes(q.toLowerCase());
   });
+  var ROLE_LABELS_ID={resp_tech:'Responsable technique',technicien:'Technicien',demandeur:'Demandeur',gouvernant:'Gouvernant(e)',reception:'Réception',fb_manager:'F&B Manager',prestataire:'Prestataire'};
   if(!filtered.length){
-    list.innerHTML='<div class="eq-id-empty">Aucun technicien trouvé</div>';
+    list.innerHTML='<div class="eq-id-empty">Aucun contact trouvé</div>';
     return;
   }
   list.innerHTML=filtered.map(function(c){
     var ini=_initials(c.nom);
     var isResp=c.role==='resp_tech';
-    var roleLabel=isResp?'Responsable technique':'Technicien';
+    var isTech=c.role==='technicien';
+    var roleLabel=ROLE_LABELS_ID[c.role]||c.role||'Contact';
     return '<div class="eq-id-item" onclick="_selectUser(\''+c.id+'\')">'+
       '<div class="eq-id-avatar'+(isResp?' resp':'')+'">'+_esc(ini)+'</div>'+
       '<div>'+
@@ -488,11 +525,13 @@ function _resetUser(){
 // ═══════════════════════════════════════════════════════════
 function _showMain(){
   var isResp=_user&&_user.role==='resp_tech';
+  var isTechRole=_user&&(_user.role==='technicien'||_user.role==='resp_tech');
+  var BADGE_LABELS={resp_tech:'Resp. Tech',technicien:'Technicien',demandeur:'Demandeur',gouvernant:'Gouvernant',reception:'Réception',fb_manager:'F&B Manager'};
   document.getElementById('eq-main-site').textContent=_siteNom;
   document.getElementById('eq-main-user').textContent=_user?_user.nom:'';
   var badge=document.getElementById('eq-main-badge');
-  badge.textContent=isResp?'Resp. Tech':'Technicien';
-  badge.className='eq-badge '+(isResp?'eq-badge-resp':'eq-badge-tech');
+  badge.textContent=BADGE_LABELS[_user.role]||_user.role||'Contact';
+  badge.className='eq-badge '+(isResp?'eq-badge-resp':(isTechRole?'eq-badge-tech':'eq-badge-dem'));
   _show('eq-main');
   _loadSignalements();
   // Auto-refresh every 30s
@@ -541,12 +580,13 @@ async function _loadSignalements(){
 
 function _renderSignalements(){
   var isResp=_user&&_user.role==='resp_tech';
+  var isTech=_user&&(_user.role==='technicien'||_user.role==='resp_tech');
   var html='';
 
   // ── OUVERT ──
   html+=_sectionHead('rouge','Non pris en charge',_sigs.ouvert.length);
   if(_sigs.ouvert.length){
-    html+=_sigs.ouvert.map(function(sg){return _cardHtml(sg,'ouvert',isResp);}).join('');
+    html+=_sigs.ouvert.map(function(sg){return _cardHtml(sg,'ouvert',isResp,isTech);}).join('');
   } else {
     html+='<div class="eq-empty-section">✅ Aucun signalement en attente</div>';
   }
@@ -554,7 +594,7 @@ function _renderSignalements(){
   // ── EN COURS ──
   html+=_sectionHead('orange','En cours',_sigs.enCours.length);
   if(_sigs.enCours.length){
-    html+=_sigs.enCours.map(function(sg){return _cardHtml(sg,'en_cours',isResp);}).join('');
+    html+=_sigs.enCours.map(function(sg){return _cardHtml(sg,'en_cours',isResp,isTech);}).join('');
   } else {
     html+='<div class="eq-empty-section">Aucun signalement en cours</div>';
   }
@@ -562,7 +602,7 @@ function _renderSignalements(){
   // ── RÉSOLUS ──
   if(_sigs.resolus.length){
     html+=_sectionHead('vert','Résolus aujourd\'hui',_sigs.resolus.length);
-    html+=_sigs.resolus.map(function(sg){return _cardHtml(sg,'resolu',isResp);}).join('');
+    html+=_sigs.resolus.map(function(sg){return _cardHtml(sg,'resolu',isResp,isTech);}).join('');
   }
 
   document.getElementById('eq-sigs-container').innerHTML=html;
@@ -576,7 +616,7 @@ function _sectionHead(color,label,count){
   '</div>';
 }
 
-function _cardHtml(sg,status,isResp){
+function _cardHtml(sg,status,isResp,isTech){
   var typeLabel=TYPE_LABELS[sg.type]||sg.type||'Signalement';
   var ref=sg.ref_code||'';
   var ago=_timeAgo(sg.created_at);
@@ -613,17 +653,23 @@ function _cardHtml(sg,status,isResp){
   var actionHtml='';
   if(status==='ouvert'){
     if(isResp){
-      // resp_tech: both PEC and Affecter
+      // resp_tech: PEC + Affecter
       actionHtml='<div class="eq-card-action">'+
         '<button class="eq-btn-pec" onclick="_pec(\''+_esc(sg.id)+'\',\''+_esc(ref||sg.id)+'\')">✋ Prendre en charge</button>'+
         '<button class="eq-btn-aff" onclick="_showAffecterModal(\''+_esc(sg.id)+'\',\''+_esc(ref||sg.id)+'\',\''+_esc(desc)+'\')">👷 Affecter</button>'+
       '</div>';
-    } else {
-      // tech: only PEC
+    } else if(isTech){
+      // technicien: PEC seulement
       actionHtml='<div class="eq-card-action">'+
         '<button class="eq-btn-pec" onclick="_pec(\''+_esc(sg.id)+'\',\''+_esc(ref||sg.id)+'\')">✋ Prendre en charge → ouvrir le rapport</button>'+
       '</div>';
     }
+    // demandeurs/autres : pas de bouton
+  } else if(status==='en_cours'&&isTech){
+    // Tech/resp_tech : bouton rapport sur les en cours
+    actionHtml='<div class="eq-card-action">'+
+      '<button class="eq-btn-rapport" onclick="_ouvrirRapport(\''+_esc(sg.id)+'\')">📋 Ouvrir le rapport</button>'+
+    '</div>';
   }
 
   return '<div class="eq-card'+(status==='resolu'?' eq-card-done':'')+'">'+bodyHtml+actionHtml+'</div>';
@@ -796,6 +842,17 @@ async function _affecterPrestataireConfirm(){
   _notifyEquipe({action:'affecter_prestataire',signalement_id:sgId,prest_nom:prestNom}).catch(function(){});
   await _loadSignalements();
   _toast('✅ Assigné à '+prestNom);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RAPPORT + SIGNALEMENT
+// ═══════════════════════════════════════════════════════════
+function _ouvrirRapport(sgId){
+  window.open(APP_URL+'/rapport.html?sg='+encodeURIComponent(sgId),'_blank');
+}
+function _ouvrirSignalement(){
+  if(!_siteId)return;
+  window.open(APP_URL+'/signalement.html?site='+encodeURIComponent(_siteId),'_blank');
 }
 
 // ═══════════════════════════════════════════════════════════
