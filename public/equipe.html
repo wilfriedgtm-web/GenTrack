@@ -694,8 +694,14 @@ function _cardHtml(sg,status,isResp,isTech){
       '</div>';
     }
     // demandeurs/autres : pas de bouton
+  } else if(status==='en_cours'&&isResp){
+    // resp_tech : réaffecter + rapport
+    actionHtml='<div class="eq-card-action">'+
+      '<button class="eq-btn-aff" onclick="_showAffecterModal(\''+_esc(sg.id)+'\',\''+_esc(ref||sg.id)+'\',\''+_esc(desc)+'\')">↩ Réaffecter</button>'+
+      '<button class="eq-btn-rapport" onclick="_ouvrirRapport(\''+_esc(sg.id)+'\')">📋 Rapport</button>'+
+    '</div>';
   } else if(status==='en_cours'&&isTech){
-    // Tech/resp_tech : bouton rapport sur les en cours
+    // technicien : bouton rapport uniquement
     actionHtml='<div class="eq-card-action">'+
       '<button class="eq-btn-rapport" onclick="_ouvrirRapport(\''+_esc(sg.id)+'\')">📋 Ouvrir le rapport</button>'+
     '</div>';
