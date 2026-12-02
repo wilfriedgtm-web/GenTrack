@@ -184,6 +184,21 @@ textarea{resize:vertical;min-height:72px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .overlay-msg{font-size:14px;color:#555}
 
+/* Répartition chambres par étage (Feature 2) */
+.etage-table{margin-top:0}
+.etage-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f0f0f0}
+.etage-row:last-child{border-bottom:none}
+.etage-lbl{font-size:11px;font-weight:700;color:#C9A84C;min-width:65px;flex-shrink:0}
+.etage-row input{width:76px;padding:4px 8px;font-size:12px;border:1px solid #ddd;border-radius:6px;text-align:center}
+.etage-sep{font-size:11px;color:#aaa}
+.etage-hint{font-size:11px;color:#888;margin-bottom:8px;line-height:1.5}
+/* Types de chambre (Feature 3) */
+.type-tabs-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.type-tab{padding:5px 12px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid #ddd;background:#fff;color:#666;transition:all .15s;white-space:nowrap;user-select:none}
+.type-tab:hover{border-color:#888;color:#1a1a1a}
+.type-tab.active{border-color:#C9A84C;background:#fffcf0;color:#8A6A28}
+.type-panel{display:none}
+.type-panel.active{display:block}
 @media(max-width:480px){.g2,.g3,.packs-grid{grid-template-columns:1fr}.ztabs{gap:5px}.ztab{font-size:11px;padding:6px 11px}}
 </style>
 </head>
@@ -728,18 +743,22 @@ function renderBatiments(){
   var el=document.getElementById('bat-list');
   el.innerHTML='';
   S.batiments.forEach(function(b,i){
+    initEtagesChambres(i);
     var d=document.createElement('div');
     d.className='bat-card';
     d.innerHTML='<div class="bat-hdr"><div class="bat-lbl">Bâtiment '+(i+1)+'</div></div>'
       +'<div class="g2" style="margin-bottom:10px">'
         +'<div class="field last"><label>Nom du bâtiment</label><input type="text" value="'+esc(b.nom)+'" oninput="S.batiments['+i+'].nom=this.value" placeholder="Ex : Bâtiment A"></div>'
-        +'<div class="field last"><label>Nombre d\'étages</label><input type="number" min="1" max="30" value="'+b.nb_etages+'" oninput="S.batiments['+i+'].nb_etages=parseInt(this.value)||1"></div>'
+        +'<div class="field last"><label>Nombre d\'étages</label><input type="number" min="1" max="30" value="'+b.nb_etages+'" oninput="S.batiments['+i+'].nb_etages=parseInt(this.value)||1;regenerateEtagesChambres('+i+')"></div>'
       +'</div>'
       +'<div class="ctitle" style="margin-bottom:8px;margin-top:4px">Plage des chambres</div>'
-      +'<div class="g2">'
+      +'<div class="g2" style="margin-bottom:12px">'
         +'<div class="field last"><label>Numéro de début</label><input type="number" min="1" value="'+b.app_debut+'" oninput="S.batiments['+i+'].app_debut=parseInt(this.value)||1"></div>'
         +'<div class="field last"><label>Numéro de fin</label><input type="number" min="1" value="'+b.app_fin+'" oninput="S.batiments['+i+'].app_fin=parseInt(this.value)||1"></div>'
-      +'</div>';
+      +'</div>'
+      +'<div class="ctitle" style="margin-bottom:6px;margin-top:4px">Répartition par étage <span class="badgeopt">optionnel</span></div>'
+      +'<div class="etage-hint">Précisez quelles chambres se trouvent à quel étage. Les plages sont calculées automatiquement — modifiez si elles ne correspondent pas.</div>'
+      +'<div class="etage-table" id="bat-etages-'+i+'">'+buildEtagesHTML(i)+'</div>';
     el.appendChild(d);
   });
 }
@@ -747,23 +766,24 @@ function renderBatiments(){
 // ── Step 3 ──
 function buildZones(){
   if(isResidence()){
-    // Résidence : pas de zones manuelles — auto-générées par étage à la soumission
-    // On garde juste les extras éventuelles (locaux communs, etc.)
     var extras=S.zones.filter(function(z){return z.type==='extra';});
     S.zones=extras;
     return;
   }
-  // Hôtel classique
-  var extras=S.zones.filter(function(z){return z.type==='extra';});
+  var prevZones=S.zones.slice();
+  var extras=prevZones.filter(function(z){return z.type==='extra';});
   S.zones=[];
   S.batiments.forEach(function(b,bi){
+    var prev=prevZones.find(function(z){return z.key==='bat'+bi+'_ch';});
+    var defaultTypes=[{label:'Standard',app_debut:b.app_debut,app_fin:b.app_fin,inventaire:[]}];
     S.zones.push({
       key:'bat'+bi+'_ch',
       label:(S.batiments.length>1?b.nom+' — ':'')+'Chambres',
       cat:'chambre',type:'chambre',
       batiment:b.nom,
       app_debut:b.app_debut,app_fin:b.app_fin,
-      inventaire:S.zones.find(function(z){return z.key==='bat'+bi+'_ch';})?.inventaire||[]
+      types:prev&&prev.types?prev.types:defaultTypes,
+      inventaire:prev?prev.inventaire:[]
     });
   });
   extras.forEach(function(e){S.zones.push(e);});
@@ -793,16 +813,11 @@ function renderZoneTabs(){
     panel.className='zone-panel'+(i===0?' active':'');
     panel.id='zpanel-'+z.key;
 
-    var hint='';
-    if(z.type==='chambre') hint='<div class="hint" style="margin-bottom:8px">Modèle appliqué à toutes les chambres ('+z.app_debut+'→'+z.app_fin+'). Les articles ajoutés ici seront l\'inventaire standard de chaque chambre.</div>';
-
-    panel.innerHTML=hint
-      +'<div class="zone-lbl">Inventaire — '+z.label+'</div>'
-      +'<div class="tag-area" id="tags-'+z.key+'" onclick="focusInp(\'tinp-'+z.key+'\')">'
-        +renderChips(z.key)
-        +'<input class="tag-inp" id="tinp-'+z.key+'" placeholder="Ex : TV, Clim, WC…" onkeydown="tagKey(event,\''+z.key+'\')">'
-      +'</div>'
-      +'<div class="suggestions" id="sug-'+z.key+'">'+renderSuggestions(z)+'</div>';
+    if(z.type==='chambre'){
+      panel.innerHTML=buildChambrePanelHTML(z);
+    } else {
+      panel.innerHTML=buildExtraPanelHTML(z);
+    }
     panels.appendChild(panel);
   });
 }
@@ -934,13 +949,215 @@ function tagKeyAppart(e){
 
 function addExtraZone(label,cat){
   var key='extra_'+cat+'_'+Date.now();
-  S.zones.push({key:key,label:label,cat:cat,type:'extra',batiment:'',app_debut:0,app_fin:0,inventaire:[]});
+  S.zones.push({key:key,label:label,cat:cat,type:'extra',batiment:'',app_debut:0,app_fin:0,etage:'',inventaire:[]});
   renderZoneTabs();
   selectZone(key);
   // Remove the button for this cat
   document.querySelectorAll('#extra-zone-btns .sug').forEach(function(b){
     if(b.textContent.trim()===label) b.style.display='none';
   });
+}
+
+// ── Feature 2 — Répartition chambres par étage ──
+function initEtagesChambres(bi){
+  var b=S.batiments[bi];
+  if(b.etages_chambres&&b.etages_chambres.length) return;
+  b.etages_chambres=calcEtagesChambres(b);
+}
+
+function calcEtagesChambres(b){
+  var n=parseInt(b.nb_etages)||1;
+  var total=Math.max(1,b.app_fin-b.app_debut+1);
+  var perFloor=Math.max(1,Math.floor(total/n));
+  var arr=[];
+  for(var e=1;e<=n;e++){
+    var debut=b.app_debut+(e-1)*perFloor;
+    var fin=(e===n)?b.app_fin:debut+perFloor-1;
+    arr.push({etage:e,debut:debut,fin:fin});
+  }
+  return arr;
+}
+
+function regenerateEtagesChambres(bi){
+  var b=S.batiments[bi];
+  var old=b.etages_chambres||[];
+  var fresh=calcEtagesChambres(b);
+  b.etages_chambres=fresh.map(function(f){
+    var kept=old.find(function(x){return x.etage===f.etage;});
+    return kept||f;
+  });
+  var el=document.getElementById('bat-etages-'+bi);
+  if(el) el.innerHTML=buildEtagesHTML(bi);
+}
+
+function buildEtagesHTML(bi){
+  var b=S.batiments[bi];
+  if(!b.etages_chambres||!b.etages_chambres.length) return '';
+  return b.etages_chambres.map(function(e,ei){
+    return '<div class="etage-row">'
+      +'<span class="etage-lbl">Étage '+e.etage+'</span>'
+      +'<input type="number" min="1" value="'+e.debut+'" oninput="S.batiments['+bi+'].etages_chambres['+ei+'].debut=parseInt(this.value)||1" placeholder="Début">'
+      +'<span class="etage-sep">→</span>'
+      +'<input type="number" min="1" value="'+e.fin+'" oninput="S.batiments['+bi+'].etages_chambres['+ei+'].fin=parseInt(this.value)||1" placeholder="Fin">'
+    +'</div>';
+  }).join('');
+}
+
+// ── Feature 3 — Types de chambre ──
+function buildChambrePanelHTML(z){
+  if(!z.types||!z.types.length){
+    z.types=[{label:'Standard',app_debut:z.app_debut,app_fin:z.app_fin,inventaire:[]}];
+  }
+  var zk=z.key;
+  var typeTabs=z.types.map(function(t,ti){
+    return '<div class="type-tab'+(ti===0?' active':'')+'" id="typetab-'+zk+'-'+ti+'" onclick="selectChambreType(\''+zk+'\','+ti+')">'+esc(t.label)+'</div>';
+  }).join('');
+
+  var typePanels=z.types.map(function(t,ti){
+    var typeKey=zk+'_t'+ti;
+    return '<div class="type-panel'+(ti===0?' active':'')+'" id="typepanel-'+typeKey+'">'
+      +'<div class="g2" style="margin-bottom:10px">'
+        +'<div class="field last"><label>Nom du type</label>'
+          +'<input type="text" value="'+esc(t.label)+'" oninput="updateTypeLabel(\''+zk+'\','+ti+',this.value)">'
+        +'</div>'
+        +'<div class="field last"><label>Plage de chambres</label>'
+          +'<div style="display:flex;align-items:center;gap:5px">'
+            +'<input type="number" min="1" value="'+t.app_debut+'" style="flex:1" oninput="S.zones.find(function(x){return x.key===\''+zk+'\';}).types['+ti+'].app_debut=parseInt(this.value)||1">'
+            +'<span style="color:#aaa;font-size:12px">→</span>'
+            +'<input type="number" min="1" value="'+t.app_fin+'" style="flex:1" oninput="S.zones.find(function(x){return x.key===\''+zk+'\';}).types['+ti+'].app_fin=parseInt(this.value)||1">'
+            +(z.types.length>1?'<button class="chip-x" onclick="removeChambreType(\''+zk+'\','+ti+')" style="font-size:16px;color:#ccc;margin-left:4px">×</button>':'')
+          +'</div>'
+        +'</div>'
+      +'</div>'
+      +'<div class="zone-lbl">Équipements — '+esc(t.label)+'</div>'
+      +'<div class="tag-area" id="tags-'+typeKey+'" onclick="focusInp(\'tinp-'+typeKey+'\')">'
+        +renderTypeChips(zk,ti)
+        +'<input class="tag-inp" id="tinp-'+typeKey+'" placeholder="Ex : TV, Clim, Baignoire…" onkeydown="tagKeyType(event,\''+zk+'\','+ti+')">'
+      +'</div>'
+      +'<div class="suggestions" id="sug-'+typeKey+'">'+renderTypeSuggestions(z,ti)+'</div>'
+    +'</div>';
+  }).join('');
+
+  return '<div class="hint" style="margin-bottom:10px">Définissez un ou plusieurs types de chambre avec des équipements différents. Chambres '+z.app_debut+'→'+z.app_fin+'.</div>'
+    +'<div class="type-tabs-row">'+typeTabs
+      +'<button class="btn-sm btn-outline-sm" onclick="addChambreType(\''+zk+'\')" style="font-size:11px;padding:4px 10px;border-style:dashed">+ Type</button>'
+    +'</div>'
+    +'<div id="type-panels-'+zk+'">'+typePanels+'</div>';
+}
+
+// ── Feature 1 — Étage par zone extra ──
+function buildExtraPanelHTML(z){
+  var maxEtages=Math.max.apply(null,S.batiments.map(function(b){return parseInt(b.nb_etages)||1;}));
+  var zk=z.key;
+  var etageOpts='<option value="">RDC / Non spécifié</option>';
+  for(var e=1;e<=maxEtages;e++){
+    etageOpts+='<option value="'+e+'"'+(String(z.etage)===String(e)?' selected':'')+'>Étage '+e+'</option>';
+  }
+  return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:9px 12px;background:#fafaf8;border:1px solid #e8e8e6;border-radius:8px">'
+      +'<span style="font-size:12px;font-weight:600;color:#666">📍 Localisation</span>'
+      +'<select onchange="S.zones.find(function(x){return x.key===\''+zk+'\';}).etage=parseInt(this.value)||0" style="font-size:12px;padding:4px 8px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#1a1a1a;font-family:inherit">'
+        +etageOpts
+      +'</select>'
+    +'</div>'
+    +'<div class="zone-lbl">Inventaire — '+esc(z.label)+'</div>'
+    +'<div class="tag-area" id="tags-'+zk+'" onclick="focusInp(\'tinp-'+zk+'\')">'
+      +renderChips(zk)
+      +'<input class="tag-inp" id="tinp-'+zk+'" placeholder="Ex : TV, Clim, WC…" onkeydown="tagKey(event,\''+zk+'\')">'
+    +'</div>'
+    +'<div class="suggestions" id="sug-'+zk+'">'+renderSuggestions(z)+'</div>';
+}
+
+// ── Type chips ──
+function renderTypeChips(zkey,ti){
+  var z=S.zones.find(function(z){return z.key===zkey;});
+  if(!z||!z.types||!z.types[ti]) return '';
+  var typeKey=zkey+'_t'+ti;
+  return z.types[ti].inventaire.map(function(item){
+    return '<div class="chip">'+esc(item)+'<button class="chip-x" onclick="removeTypeChip(\''+zkey+'\','+ti+',\''+esc(item)+'\')">×</button></div>';
+  }).join('');
+}
+
+function renderTypeSuggestions(z,ti){
+  var list=SUGG[z.cat]||SUGG.default;
+  if(!list.length) return '';
+  var existing=(z.types&&z.types[ti])?z.types[ti].inventaire:[];
+  return list.filter(function(s){return !existing.includes(s);}).slice(0,8).map(function(s){
+    return '<button class="sug" onclick="addTypeChip(\''+z.key+'\','+ti+',\''+esc(s)+'\')">'+esc(s)+'</button>';
+  }).join('');
+}
+
+function tagKeyType(e,zkey,ti){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    var val=e.target.value.trim();
+    if(val){addTypeChip(zkey,ti,val);e.target.value='';}
+  }
+  if(e.key==='Backspace'&&!e.target.value){
+    var z=S.zones.find(function(z){return z.key===zkey;});
+    if(z&&z.types&&z.types[ti]&&z.types[ti].inventaire.length){
+      z.types[ti].inventaire.pop();refreshTypePanel(zkey,ti);
+    }
+  }
+}
+
+function addTypeChip(zkey,ti,val){
+  var z=S.zones.find(function(z){return z.key===zkey;});
+  if(!z||!z.types||!z.types[ti]) return;
+  if(z.types[ti].inventaire.includes(val)) return;
+  z.types[ti].inventaire.push(val);
+  refreshTypePanel(zkey,ti);
+}
+
+function removeTypeChip(zkey,ti,val){
+  var z=S.zones.find(function(z){return z.key===zkey;});
+  if(!z||!z.types||!z.types[ti]) return;
+  z.types[ti].inventaire=z.types[ti].inventaire.filter(function(i){return i!==val;});
+  refreshTypePanel(zkey,ti);
+}
+
+function refreshTypePanel(zkey,ti){
+  var z=S.zones.find(function(z){return z.key===zkey;});
+  if(!z||!z.types||!z.types[ti]) return;
+  var typeKey=zkey+'_t'+ti;
+  var tagsEl=document.getElementById('tags-'+typeKey);
+  var sugEl=document.getElementById('sug-'+typeKey);
+  if(!tagsEl) return;
+  var inp=tagsEl.querySelector('.tag-inp');
+  tagsEl.innerHTML=renderTypeChips(zkey,ti);
+  if(inp) tagsEl.appendChild(inp);
+  if(sugEl) sugEl.innerHTML=renderTypeSuggestions(z,ti);
+}
+
+function selectChambreType(zkey,ti){
+  var container=document.getElementById('type-panels-'+zkey);
+  if(!container) return;
+  container.querySelectorAll('.type-panel').forEach(function(p,idx){p.classList.toggle('active',idx===ti);});
+  var zpanel=document.getElementById('zpanel-'+zkey);
+  if(zpanel) zpanel.querySelectorAll('.type-tab').forEach(function(t,idx){t.classList.toggle('active',idx===ti);});
+}
+
+function addChambreType(zkey){
+  var z=S.zones.find(function(z){return z.key===zkey;});
+  if(!z) return;
+  if(!z.types) z.types=[];
+  var n=z.types.length;
+  z.types.push({label:'Type '+(n+1),app_debut:z.app_debut,app_fin:z.app_fin,inventaire:[]});
+  renderZoneTabs();selectZone(zkey);selectChambreType(zkey,n);
+}
+
+function removeChambreType(zkey,ti){
+  var z=S.zones.find(function(z){return z.key===zkey;});
+  if(!z||!z.types||z.types.length<=1) return;
+  z.types.splice(ti,1);
+  renderZoneTabs();selectZone(zkey);
+}
+
+function updateTypeLabel(zkey,ti,val){
+  var z=S.zones.find(function(z){return z.key===zkey;});
+  if(!z||!z.types||!z.types[ti]) return;
+  z.types[ti].label=val;
+  var tab=document.getElementById('typetab-'+zkey+'-'+ti);
+  if(tab) tab.textContent=val;
 }
 
 // ── Step 4 ──
