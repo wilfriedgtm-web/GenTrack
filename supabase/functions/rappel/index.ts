@@ -1,6 +1,6 @@
 // supabase/functions/rappel/index.ts
 // GenTrack — Rappels automatiques
-// v20 — Nouveaux horaires fixes
+// v21 — Seuil estActif réduit à 24h (fenêtre WhatsApp)
 //      · Rappel ronde journalière à 7h UTC
 //      · Rappel ronde hebdo le lundi à 7h UTC
 //      · Rappel relevé horaire à 10h, 14h et 18h UTC
@@ -14,7 +14,7 @@ const SUPA_KEY    = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('S
 const TWILIO_SID  = Deno.env.get('TWILIO_SID')               || '';
 const TWILIO_TOKEN= Deno.env.get('TWILIO_TOKEN')              || '';
 const TWILIO_FROM = Deno.env.get('TWILIO_NUMBER')             || 'whatsapp:+19843418695';
-const BASE_URL    = Deno.env.get('APP_URL')                   || 'https://gen-track.vercel.app';
+const BASE_URL    = Deno.env.get('APP_URL')                   || 'https://gen-track.com';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -119,10 +119,11 @@ serve(async (_req) => {
   const today    = getToday();
   const stats    = { rappels_ronde: 0, rappels_releve: 0, rappels_hebdo: 0, alertes_carburant: 0, erreurs: 0, rappels_skipped: 0 };
 
-  // ── Techniciens actifs récemment (session bot dans les 7 derniers jours) ──────
-  // Un tech "actif" = a envoyé au moins un message au bot dans les 7 jours
-  // → reçoit les rappels. Les inactifs reçoivent toujours les alertes urgentes.
-  const seuilActif = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  // ── Techniciens actifs récemment (session bot dans les 24 dernières heures) ───
+  // Un tech "actif" = a envoyé au moins un message au bot dans les 24h
+  // → reçoit les rappels en texte libre (fenêtre WhatsApp).
+  // Les inactifs sont skippés pour éviter les erreurs 63016 (hors fenêtre 24h).
+  const seuilActif = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const sessionsActives = await dbGet('sessions', `&updated_at=gte.${seuilActif}&select=phone`).catch(() => []);
   const phonesActifs = new Set<string>(
     Array.isArray(sessionsActives) ? sessionsActives.map((s: any) => s.phone?.replace('whatsapp:', '')) : []

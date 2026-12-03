@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposition GenTrack — Accor Hotels Group</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#EDE9E0;color:#4A3E32;font-size:14px;line-height:1.6}
+.print-bar{background:#1A1411;color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;font-size:12px;position:sticky;top:0;z-index:100}
+.print-bar span{color:#C9A84C;font-size:11px}
+.print-btn{background:#C9A84C;color:#1A1411;border:none;padding:8px 20px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.05em;font-family:inherit}
+.print-btn:hover{background:#d4b55a}
+.page{max-width:820px;margin:32px auto 48px;background:#fff;border:1px solid #D8D0C4}
+/* HEADER */
+.hdr{padding:28px 40px 20px;border-bottom:1px solid #E8E2D8;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.gen{color:#1A1411}.track{color:#C9A84C}
+.logo-tag{font-size:9px;color:#8A7E72;letter-spacing:.15em;text-transform:uppercase;margin-top:1px}
+.hdr-meta{text-align:right;font-size:11px;color:#8A7E72;line-height:1.8}
+.hdr-meta strong{color:#4A3E32;font-weight:700}
+/* HERO */
+.hero{padding:28px 40px 24px;border-bottom:1px solid #E8E2D8}
+.stag{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.stag-label{font-size:9px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.15em;white-space:nowrap}
+.stag::after{content:'';flex:1;height:1px;background:#E8E2D8}
+.hero h1{font-size:26px;font-weight:800;color:#1A1411;line-height:1.2;margin-bottom:6px}
+.hero h2{font-size:14px;color:#8A7E72;font-weight:400}
+/* CARDS DEST */
+.cards-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px 40px;border-bottom:1px solid #E8E2D8}
+.dest-card{background:#F7F4EF;border:1px solid #E8E2D8;padding:16px 20px}
+.dest-card .card-title{font-size:9px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.15em;margin-bottom:10px}
+.dest-card p{font-size:12px;color:#4A3E32;line-height:1.7}
+.dest-card strong{color:#1A1411;font-weight:700}
+/* SECTION */
+.section{padding:28px 40px;border-bottom:1px solid #E8E2D8}
+/* CONSTAT */
+.intro-box{background:#F7F4EF;border-left:2px solid #C9A84C;padding:16px 20px;font-size:13px;color:#4A3E32;line-height:1.75}
+.intro-box p+p{margin-top:10px}
+/* MOCKUPS 2×2 */
+.mockup-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.mockup-wrap{display:flex;flex-direction:column;gap:6px}
+.mockup-label{font-size:9px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.12em;text-align:center}
+/* PHONE MOCKUP */
+.phone-frame{border:7px solid #1A1411;border-radius:22px;overflow:hidden;width:100%;max-width:200px;margin:0 auto;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.wa-bar{background:#075E54;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.wa-avatar{width:28px;height:28px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;flex-shrink:0}
+.wa-name{font-size:10px;font-weight:700;color:#fff}.wa-sub{font-size:8px;color:rgba(255,255,255,.65)}
+.wa-body{background:#ECE5DD;padding:8px 8px;min-height:170px;display:flex;flex-direction:column;gap:5px}
+.wa-bubble{max-width:88%;border-radius:8px;padding:5px 8px;font-size:8.5px;line-height:1.45;position:relative}
+.wa-bubble.left{background:#fff;align-self:flex-start;border-bottom-left-radius:2px}
+.wa-bubble.right{background:#DCF8C6;align-self:flex-end;border-bottom-right-radius:2px}
+.wa-bubble.alert{background:#FFF3CD;align-self:flex-start;border-bottom-left-radius:2px;font-size:7.5px}
+.wa-time{font-size:7px;color:#999;text-align:right;margin-top:2px}
+/* DASHBOARD MOCKUP */
+.dash-frame{border:1px solid #D0C8BC;overflow:hidden;border-radius:4px;display:flex;height:195px;width:100%}
+.dash-sidebar{width:36px;background:#1A1411;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:8px;flex-shrink:0}
+.dash-logo-s{font-size:7px;font-weight:900;color:#C9A84C;writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.08em}
+.dash-icon{width:20px;height:20px;background:rgba(255,255,255,.08);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(255,255,255,.4)}
+.dash-icon.active{background:rgba(201,168,76,.15);color:#C9A84C}
+.dash-main{flex:1;background:#F5F4F0;overflow:hidden;display:flex;flex-direction:column}
+.dash-topbar{background:#fff;border-bottom:1px solid #E8E2D8;padding:5px 8px;font-size:8px;font-weight:700;color:#1A1411}
+.dash-content{padding:7px;flex:1;overflow:hidden}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px}
+.kpi-card{background:#fff;border:1px solid #E8E2D8;border-radius:3px;padding:4px 5px;text-align:center}
+.kpi-num{font-size:11px;font-weight:800;color:#1A1411}.kpi-num.ok{color:#2D7A4F}.kpi-num.alert{color:#C0392B}
+.kpi-lbl{font-size:6.5px;color:#8A7E72;line-height:1.3}
+.alert-card{background:#FDECEA;border:1px solid #F5C6C1;border-radius:3px;padding:5px 7px;margin-bottom:5px}
+.alert-title{font-size:7.5px;font-weight:700;color:#C0392B;margin-bottom:3px}
+.alert-row{font-size:7px;color:#4A3E32;padding:2px 0;border-bottom:1px solid rgba(0,0,0,.06);display:flex;justify-content:space-between}
+.alert-row:last-child{border:none}
+.badge{font-size:6.5px;font-weight:700;padding:1px 5px;border-radius:10px}
+.badge.ok{background:#E8F5EE;color:#2D7A4F}
+.badge.alert{background:#FDECEA;color:#C0392B}
+.badge.warn{background:#FEF3E2;color:#D4761E}
+.equip-row{display:flex;align-items:center;justify-content:space-between;padding:2px 0;font-size:7px;border-bottom:1px solid #F0EDE8}
+/* PRICING */
+.price-box{background:#1A1411;color:#fff;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.price-label{font-size:9px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px}
+.price-amount{font-size:38px;font-weight:900;color:#C9A84C;line-height:1}
+.price-amount span[contenteditable]{outline:none;border-bottom:1px dashed rgba(201,168,76,.5)}
+.price-unit{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px}
+.price-hint{font-size:10px;color:rgba(201,168,76,.6);margin-top:6px}
+.price-includes{flex:1}
+.price-includes ul{list-style:none;padding:0}
+.price-includes li{font-size:11px;color:rgba(255,255,255,.8);padding:3px 0;display:flex;align-items:center;gap:7px}
+.price-includes li::before{content:'✓';color:#C9A84C;font-weight:700;font-size:12px;flex-shrink:0}
+/* CONDITIONS */
+.cond-box{background:#F7F4EF;border-left:2px solid #C9A84C;padding:16px 20px;font-size:12px;color:#4A3E32;line-height:1.75}
+.cond-box ul{list-style:none;padding:0}
+.cond-box li{padding:2px 0;display:flex;align-items:flex-start;gap:7px}
+.cond-box li::before{content:'·';color:#C9A84C;font-weight:900;flex-shrink:0}
+/* VALIDITE */
+.valid-box{background:#FEF8EC;border:1px solid #EDD98A;padding:14px 20px;font-size:12px;color:#4A3E32;display:flex;align-items:center;gap:12px}
+.valid-icon{font-size:20px}
+/* NEXT STEP */
+.next-box{background:#1A1411;padding:24px 28px}
+.next-label{font-size:9px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px}
+.next-text{font-size:14px;color:#fff;line-height:1.65}
+/* SIGNATURE */
+.sig-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px 40px;border-top:1px solid #E8E2D8}
+.sig-col{font-size:12px;color:#4A3E32}
+.sig-col .sig-name{font-size:11px;font-weight:800;color:#1A1411;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.sig-line{border-top:1px solid #4A3E32;margin-top:48px;padding-top:6px;font-size:10px;color:#8A7E72}
+/* FOOTER */
+.footer{background:#F7F4EF;border-top:1px solid #E8E2D8;padding:14px 40px;display:flex;align-items:center;justify-content:space-between}
+.footer .logo{font-size:14px}
+.footer-meta{font-size:10px;color:#8A7E72;text-align:right;line-height:1.7}
+/* CHECKS GRID */
+.checks-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.check-item{padding:9px 0;border-bottom:1px solid #F0EDE8;display:flex;align-items:flex-start;gap:9px;font-size:12px}
+.check-item:nth-child(odd){padding-right:16px;border-right:1px solid #F0EDE8}
+.check-item:nth-child(even){padding-left:16px}
+.check-mark{color:#C9A84C;font-weight:700;font-size:14px;flex-shrink:0;line-height:1.3}
+/* COMPARISON TABLE */
+.comp-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:11.5px}
+.comp-table th{background:#1A1411;color:#C9A84C;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;padding:8px 10px;text-align:left}
+.comp-table td{padding:9px 10px;vertical-align:top;border-bottom:1px solid #F0EDE8;line-height:1.5}
+.comp-table tr:last-child td{border-bottom:none}
+.comp-table td:first-child{font-weight:700;color:#1A1411;white-space:nowrap;width:22%}
+.comp-table td:nth-child(2){color:#8A7E72;width:30%}
+.comp-table td:nth-child(3){color:#C0392B;font-weight:600;width:18%;font-size:10.5px}
+.comp-table td:nth-child(4){color:#2D7A4F;font-weight:600;width:30%}
+.comp-table tr:nth-child(even) td{background:#FAFAF8}
+/* PROFILS TABLE */
+.profils-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}
+.profils-table th{background:#1A1411;color:#C9A84C;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;padding:8px 12px;text-align:left}
+.profils-table td{padding:10px 12px;border-bottom:1px solid #F0EDE8;vertical-align:top;line-height:1.5}
+.profils-table tr:last-child td{border-bottom:none}
+.profils-table tr:nth-child(even) td{background:#FAFAF8}
+.profils-table td:first-child{font-weight:700;color:#1A1411}
+.badge-illimite{background:#E8F5EE;color:#2D7A4F;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:.05em}
+.no-user-cost{background:#F7F4EF;border-left:2px solid #C9A84C;padding:12px 16px;font-size:12px;margin-top:12px;color:#4A3E32}
+@media print{
+  .print-bar{display:none}
+  body{background:#fff;font-size:11px}
+  .page{margin:0;border:none;box-shadow:none;max-width:100%}
+  .price-amount span[contenteditable]{border-bottom:none}
+  .hdr{padding:14px 28px 10px}
+  .hero{padding:14px 28px 12px}
+  .hero h1{font-size:19px}
+  .cards-row{padding:12px 28px;gap:10px}
+  .dest-card{padding:10px 14px}
+  .section{padding:14px 28px}
+  .intro-box{padding:10px 14px;font-size:11px}
+  .comp-table{font-size:10px}
+  .comp-table th{padding:5px 7px}
+  .comp-table td{padding:6px 7px}
+  .mockup-grid{gap:10px;margin-top:10px}
+  .phone-frame{max-width:160px;border-width:5px;border-radius:16px}
+  .wa-body{min-height:130px}
+  .dash-frame{height:155px}
+  .checks-grid{gap:0}
+  .check-item{padding:6px 0;font-size:11px}
+  .profils-table th{padding:5px 8px}
+  .profils-table td{padding:7px 8px;font-size:11px}
+  .price-box{padding:16px 20px}
+  .price-amount{font-size:30px}
+  .price-includes li{font-size:10px;padding:2px 0}
+  .cond-box{padding:10px 14px;font-size:11px}
+  .etage-row{gap:10px}
+  .etage-card{padding:12px 14px}
+  .valid-box{padding:10px 14px;font-size:11px}
+  .next-box{padding:16px 20px}
+  .next-text{font-size:12px}
+  .sig-row{padding:14px 28px}
+  .footer{padding:10px 28px}
+  .no-user-cost{padding:8px 12px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- BARRE IMPRESSION -->
+<div class="print-bar">
+  <span>✏️ Cliquez sur le prix pour le modifier avant d'imprimer</span>
+  <button class="print-btn" onclick="window.print()">Imprimer / Enregistrer PDF</button>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div>
+      <div class="logo"><span class="gen">GEN</span><span class="track">TRACK</span></div>
+      <div class="logo-tag">Digitalisation de la ronde technique</div>
+    </div>
+    <div class="hdr-meta">
+      <div><strong>Réf. :</strong> GT-ACCOR-VM-2026-001</div>
+      <div><strong>Date :</strong> 03 décembre 2026</div>
+      <div><strong>Module :</strong> MAINTENANCE</div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="stag"><span class="stag-label">Proposition commerciale</span></div>
+    <h1>Module Maintenance — Accor Hotels Group</h1>
+    <h2>À l'attention de M. Vincent MUTEMBWA, Technical Director — Lubumbashi</h2>
+  </div>
+
+  <!-- DESTINATAIRES -->
+  <div class="cards-row">
+    <div class="dest-card">
+      <div class="card-title">Destinataire</div>
+      <p>
+        <strong>Vincent MUTEMBWA</strong><br>
+        Technical Director<br>
+        Accor Hotels Group<br>
+        Lubumbashi, Haut-Katanga<br>
+        République Démocratique du Congo<br>
+        <strong>vincent.mutembwa@accor.com</strong>
+      </p>
+    </div>
+    <div class="dest-card">
+      <div class="card-title">Émetteur</div>
+      <p>
+        <strong>Wilfried TCHINDA</strong><br>
+        Fondateur & CEO<br>
+        GenTrack<br>
+        Paris, France<br>
+        wilfried.gtm@gmail.com
+      </p>
+    </div>
+  </div>
+
+  <!-- 1. CONSTAT -->
+  <div class="section">
+    <div class="stag"><span class="stag-label">01 — Le constat</span></div>
+    <div class="intro-box">
+      <p>Au cours de notre échange du 3 décembre 2026, vous avez parfaitement résumé le défi auquel font face les équipes techniques d'Accor à Lubumbashi : votre GMAO actuelle exige que chaque technicien dispose d'un terminal dédié pour clôturer ses interventions — ce qui implique l'achat de tablettes et contraint l'usage aux seuls appareils professionnels.</p>
+      <p>En parallèle, la collecte des données de maintenance reste largement manuelle : les rondes sont consignées dans des cahiers, les relevés horaires ressaisis dans Excel, et vérifier l'exécution du programme de maintenance préventive nécessite de consulter physiquement les archives papier.</p>
+      <p><strong>Or chaque technicien possède déjà un smartphone avec WhatsApp.</strong> GenTrack transforme cet outil du quotidien en système de pilotage complet, sans installation, sans formation lourde, et sans contrainte matérielle.</p>
+    </div>
+  </div>
+
+  <!-- 2. TABLEAU COMPARATIF -->
+  <div class="section">
+    <div class="stag"><span class="stag-label">02 — Ce que ça change concrètement</span></div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Processus</th>
+          <th>Situation actuelle</th>
+          <th>Perte estimée</th>
+          <th>Avec GenTrack</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Rondes terrain</td>
+          <td>Cahiers papier. Réalisation non vérifiable à distance — impossible de confirmer que chaque point a été contrôlé.</td>
+          <td>~1h/jour de ressaisie + incidents non détectés</td>
+          <td>Ronde guidée WhatsApp point par point. Rapport automatique en fin de ronde. Contrôle en temps réel · 0 ressaisie</td>
+        </tr>
+        <tr>
+          <td>Relevés horaires</td>
+          <td>Relevés papier, ressaisie Excel par le responsable. Double saisie, risques d'erreur, données toujours en retard.</td>
+          <td>~45 min/jour resp. tech + anomalie détectée 24-48h après</td>
+          <td>Saisie mobile en cours de ronde. Alertes automatiques au dépassement de seuil configuré.</td>
+        </tr>
+        <tr>
+          <td>Signalements & pannes</td>
+          <td>Échanges dans des groupes WhatsApp, contexte perdu, ressaisie en GMAO. Délai de prise en charge non maîtrisé.</td>
+          <td>Délai prise en charge +2-4h · historique inexistant</td>
+          <td>Signalement QR code → dashboard → affectation en 1 clic. Prise en charge &lt;30 min · historique par équipement</td>
+        </tr>
+        <tr>
+          <td>Rapports d'intervention</td>
+          <td>Comptes rendus récupérés par WhatsApp ou mail, ressaisie manuelle en GMAO. Contexte souvent incomplet.</td>
+          <td>~30 min par intervention · données incomplètes</td>
+          <td>Formulaire mobile envoyé au technicien. Rapport intégré automatiquement à l'historique de l'équipement.</td>
+        </tr>
+        <tr>
+          <td>Gestion prestataires</td>
+          <td>Suivi dispersé entre WhatsApp, mails et Excel. Coûts épars, pas d'historique centralisé, négociation sans données.</td>
+          <td>Coûts mal maîtrisés · pas de levier de négociation</td>
+          <td>Dossier prestataire centralisé : missions, checklist, coût et rapport par intervention. Données pour négocier.</td>
+        </tr>
+        <tr>
+          <td>Maintenance préventive</td>
+          <td>Plan paramétré en GMAO mais déconnecté du terrain. Compteurs non mis à jour en temps réel.</td>
+          <td>Pannes évitables · MTBF dégradé</td>
+          <td>Plans alimentés automatiquement par les relevés saisis lors des rondes. Alerte avant la panne.</td>
+        </tr>
+        <tr>
+          <td>Budget énergie & carburant</td>
+          <td>Suivi Excel ou visuel. Niveau cuve constaté sur place. Dépassements découverts trop tard.</td>
+          <td>Ravitaillement en urgence · dépassements non anticipés</td>
+          <td>Alertes automatiques à 40% (attention) et 20% (critique). Historique consommation automatique.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3. APERÇU OUTIL -->
+  <div class="section">
+    <div class="stag"><span class="stag-label">03 — Aperçu de la plateforme</span></div>
+    <div class="mockup-grid">
+
+      <!-- ① Bot WhatsApp -->
+      <div class="mockup-wrap">
+        <div class="phone-frame">
+          <div class="wa-bar">
+            <div class="wa-avatar">GT</div>
+            <div><div class="wa-name">GenTrack</div><div class="wa-sub">En ligne</div></div>
+          </div>
+          <div class="wa-body">
+            <div class="wa-bubble left">Bonjour ! Tapez <strong>saisie</strong> pour démarrer la ronde du jour.<div class="wa-time">08:02</div></div>
+            <div class="wa-bubble right">saisie<div class="wa-time">08:03</div></div>
+            <div class="wa-bubble left">GE Principal — Compteur horaire ?<div class="wa-time">08:03</div></div>
+            <div class="wa-bubble right">3 847<div class="wa-time">08:04</div></div>
+            <div class="wa-bubble left">CF Cuisine — Température (°C) ?<div class="wa-time">08:04</div></div>
+            <div class="wa-bubble right">9<div class="wa-time">08:05</div></div>
+            <div class="wa-bubble alert">⚠️ ALERTE : 9 °C dépasse le seuil max (4 °C). Alerte envoyée au responsable technique.<div class="wa-time">08:05</div></div>
+          </div>
+        </div>
+        <div class="mockup-label">① GenTrack WhatsApp — ronde quotidienne</div>
+      </div>
+
+      <!-- ② Dashboard accueil -->
+      <div class="mockup-wrap">
+        <div class="dash-frame">
+          <div class="dash-sidebar">
+            <div class="dash-logo-s">GT</div>
+            <div class="dash-icon active">⌂</div>
+            <div class="dash-icon">⚡</div>
+            <div class="dash-icon">🔧</div>
+            <div class="dash-icon">📋</div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-topbar">Tableau de bord — Accor Lubumbashi</div>
+            <div class="dash-content">
+              <div class="kpi-row">
+                <div class="kpi-card"><div class="kpi-num">18</div><div class="kpi-lbl">Équipements suivis</div></div>
+                <div class="kpi-card"><div class="kpi-num ok">✓</div><div class="kpi-lbl">Ronde du jour</div></div>
+                <div class="kpi-card"><div class="kpi-num alert">3</div><div class="kpi-lbl">Alertes actives</div></div>
+              </div>
+              <div class="alert-card">
+                <div class="alert-title">⚠ Alertes à traiter</div>
+                <div class="alert-row"><span>CF Cuisine — 9 °C / seuil 4 °C</span><span class="badge alert">Critique</span></div>
+                <div class="alert-row"><span>GE — Vidange J-12</span><span class="badge warn">Préventif</span></div>
+                <div class="alert-row"><span>Chambre 302 — Clim en panne</span><span class="badge alert">Ouvert</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mockup-label">② Dashboard — vue directeur technique</div>
+      </div>
+
+      <!-- ③ Statut équipements -->
+      <div class="mockup-wrap">
+        <div class="dash-frame">
+          <div class="dash-sidebar">
+            <div class="dash-logo-s">GT</div>
+            <div class="dash-icon">⌂</div>
+            <div class="dash-icon">⚡</div>
+            <div class="dash-icon active">🔧</div>
+            <div class="dash-icon">📋</div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-topbar">Statut équipements</div>
+            <div class="dash-content">
+              <div class="equip-row" style="font-size:7.5px;font-weight:700;color:#8A7E72;padding-bottom:4px">Équipement<span>Statut</span></div>
+              <div class="equip-row">CF Cuisine Chaude <span class="badge alert">9°C / seuil 4°C</span></div>
+              <div class="equip-row">GE Principal 500 kVA <span class="badge warn">Vidange J-12</span></div>
+              <div class="equip-row">GE Secours 200 kVA <span class="badge ok">OK</span></div>
+              <div class="equip-row">CF Pâtisserie <span class="badge ok">OK — -18°C</span></div>
+              <div class="equip-row">Cuve carburant <span class="badge ok">72% — 9j</span></div>
+              <div class="equip-row">Chambre 302 — Clim <span class="badge alert">Panne ouverte</span></div>
+              <div class="equip-row">Chaudière principale <span class="badge ok">OK</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="mockup-label">③ Statut équipements — vue temps réel</div>
+      </div>
+
+      <!-- ④ Rapport PDF -->
+      <div class="mockup-wrap">
+        <div class="dash-frame" style="flex-direction:column;height:195px">
+          <div style="background:#1A1411;padding:8px 10px;display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:9px;font-weight:900;color:#C9A84C;letter-spacing:.08em">GENTRACK</div>
+            <div style="text-align:right"><div style="font-size:7.5px;font-weight:700;color:#fff">Accor Hotels — Lubumbashi</div><div style="font-size:6.5px;color:rgba(255,255,255,.5)">Novembre 2026</div></div>
+          </div>
+          <div style="padding:8px 10px;flex:1;background:#fff;overflow:hidden">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px">
+              <div style="background:#E8F5EE;border:1px solid #A8D5B5;border-radius:3px;padding:5px;text-align:center">
+                <div style="font-size:14px;font-weight:800;color:#2D7A4F">82%</div>
+                <div style="font-size:6.5px;color:#2D7A4F">Conformité rondes</div>
+              </div>
+              <div style="background:#FDECEA;border:1px solid #F5C6C1;border-radius:3px;padding:5px;text-align:center">
+                <div style="font-size:14px;font-weight:800;color:#C0392B">4</div>
+                <div style="font-size:6.5px;color:#C0392B">Alertes résolues</div>
+              </div>
+            </div>
+            <div style="font-size:7px;font-weight:700;color:#1A1411;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em">Interventions du mois</div>
+            <div class="equip-row" style="font-size:6.5px">CF Cuisine — Recalibrage <span class="badge ok">Résolu</span></div>
+            <div class="equip-row" style="font-size:6.5px">GE Principal — Vidange <span class="badge ok">Résolu</span></div>
+            <div class="equip-row" style="font-size:6.5px">Chambre 302 — Clim <span class="badge warn">En cours</span></div>
+          </div>
+        </div>
+        <div class="mockup-label">④ Rapport mensuel — exportable PDF</div>
+      </div>
+
+    </div><!-- /mockup-grid -->
+  </div>
+
+  <!-- 4. COUVERTURE -->
+  <div class="section">
+    <div class="stag"><span class="stag-label">04 — Ce que la plateforme couvre</span></div>
+    <div class="checks-grid" style="margin-top:12px">
+      <div class="check-item"><span class="check-mark">✓</span><span>Rondes quotidiennes via WhatsApp — sans application à installer</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span style="background:#FEF8EC;padding:1px 4px;border-radius:2px">Alertes automatiques en cas de dérive de seuil (températures, niveaux)</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>Relevés horaires de tous vos équipements avec calcul de maintenance auto</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span style="background:#FEF8EC;padding:1px 4px;border-radius:2px">Signalements QR Code depuis les chambres, cuisine, réception</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>Affectation des interventions aux techniciens ou prestataires</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>Rapports prestataires avec photos, durée et coût — suivi OPEX/CAPEX par équipement</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span style="background:#FEF8EC;padding:1px 4px;border-radius:2px">Maintenance préventive sur données réelles (rondes + historique)</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>Dashboard web accessible partout — vue complète de l'établissement</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span style="background:#FEF8EC;padding:1px 4px;border-radius:2px">Suivi consommations carburant, gaz et fluides avec détection ravitaillement</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>Bilan de journée automatique transmis au responsable technique</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>MTBF &amp; MTTR par équipement — données pour arbitrer remplacement vs réparation</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>Rapports PDF hebdomadaires et mensuels — conformité, coûts, prestataires</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>Accès illimité — tous techniciens, prestataires et responsables</span></div>
+      <div class="check-item"><span class="check-mark">✓</span><span>Déploiement à distance — opérationnel en 48h</span></div>
+    </div>
+  </div>
+
+  <!-- 5. PROFILS & ACCÈS -->
+  <div class="section">
+    <div class="stag"><span class="stag-label">05 — Profils &amp; accès</span></div>
+    <table class="profils-table">
+      <thead>
+        <tr>
+          <th>Profil</th>
+          <th>Rôle &amp; périmètre</th>
+          <th>Canal d'accès</th>
+          <th>Nombre</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Technicien</td>
+          <td>Réalise les rondes, déclare les pannes, saisit les relevés, soumet les rapports d'intervention.</td>
+          <td>WhatsApp uniquement — aucune application à installer</td>
+          <td><span class="badge-illimite">ILLIMITÉ</span></td>
+        </tr>
+        <tr>
+          <td>Demandeur QR</td>
+          <td>Personnel non-technique (réception, restauration, gardiens) — dépose un signalement en scannant le QR code.</td>
+          <td>Formulaire mobile — QR code</td>
+          <td><span class="badge-illimite">ILLIMITÉ</span></td>
+        </tr>
+        <tr>
+          <td>Prestataire</td>
+          <td>Intervenant externe référencé — reçoit ses missions, soumet ses rapports et coûts d'intervention.</td>
+          <td>WhatsApp + formulaire mobile</td>
+          <td><span class="badge-illimite">ILLIMITÉ</span></td>
+        </tr>
+        <tr>
+          <td>Responsable Technique</td>
+          <td>Supervise l'établissement. Gère signalements, maintenance, prestataires, commandes, budget énergie.</td>
+          <td>Dashboard web + WhatsApp</td>
+          <td><span class="badge-illimite">ILLIMITÉ</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="no-user-cost"><strong>Aucun coût par utilisateur.</strong> Techniciens, prestataires, demandeurs — tous inclus dans le forfait établissement. Vous payez pour l'outil, pas pour les gens qui l'utilisent.</div>
+  </div>
+
+  <!-- 6. TARIF -->
+  <div class="section" style="border-bottom:none;padding-bottom:0">
+    <div class="stag"><span class="stag-label">06 — Conditions tarifaires</span></div>
+  </div>
+  <div style="padding:0 40px 24px">
+    <div class="price-box">
+      <div>
+        <div class="price-label">Abonnement mensuel</div>
+        <div class="price-amount">$&nbsp;<span contenteditable="true">305</span></div>
+        <div class="price-unit">par mois · tout compris</div>
+        <div class="price-hint print-bar-hint">✏ Cliquez sur le montant pour le modifier</div>
+      </div>
+      <div class="price-includes">
+        <ul>
+          <li>Accès plateforme complet (dashboard, rondes, signalements)</li>
+          <li>Utilisateurs illimités (techniciens, prestataires, responsables)</li>
+          <li>Équipements illimités sur l'établissement</li>
+          <li>GenTrack WhatsApp</li>
+          <li>Alertes temps réel + rapports PDF mensuels</li>
+          <li>Onboarding à distance + support continu</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cond-box" style="margin-top:0;border-top:none">
+      <ul>
+        <li>Facturation mensuelle en dollars USD</li>
+        <li>Configuration et mise en service <strong>offertes</strong> — incluses dans le pilote</li>
+        <li>Pilote de <strong>3 semaines offert</strong> — abonnement mensuel déclenché à l'issue du pilote si validation</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- OPTION DÉPLOIEMENT SUR SITE -->
+  <div class="section" style="background:#F7F4EF">
+    <div class="stag"><span class="stag-label">Option — Déploiement sur site à Lubumbashi</span></div>
+    <div style="background:#fff;border:1px solid #E8E2D8;padding:20px 24px;margin-top:14px">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#1A1411;margin-bottom:10px">En complément du déploiement à distance, GenTrack propose un accompagnement complet sur place :</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:12px;color:#4A3E32;line-height:1.65">
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9A84C;font-weight:700;flex-shrink:0">✓</span><span>Audit terrain des équipements existants (GE, chambres froides, cuves, CVC…)</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9A84C;font-weight:700;flex-shrink:0">✓</span><span>Création et validation de l'arbre d'équipements avec vos équipes</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9A84C;font-weight:700;flex-shrink:0">✓</span><span>Paramétrage fin des seuils d'alerte sur données réelles (températures, niveaux, horaires)</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9A84C;font-weight:700;flex-shrink:0">✓</span><span>Impression et pose des affiches QR code dans toutes les zones clés</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9A84C;font-weight:700;flex-shrink:0">✓</span><span>Formation hands-on des techniciens : première ronde réalisée en direct sur site</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9A84C;font-weight:700;flex-shrink:0">✓</span><span>Formation des demandeurs (réception, cuisine, housekeeping) à la déclaration QR</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9A84C;font-weight:700;flex-shrink:0">✓</span><span>Remise en main du dashboard à Vincent : lecture des KPIs, alertes, rapports PDF</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:#C9A84C;font-weight:700;flex-shrink:0">✓</span><span>Suivi J+2 sur site : ajustements post-lancement avec l'équipe technique</span></div>
+          </div>
+          <div style="margin-top:14px;font-size:11px;color:#8A7E72;border-top:1px solid #E8E2D8;padding-top:10px">
+            Hébergement et restauration à la charge de l'établissement · Durée : 3 jours sur site
+          </div>
+        </div>
+        <div style="background:#1A1411;padding:20px 24px;min-width:150px;text-align:center;flex-shrink:0">
+          <div style="font-size:9px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.15em;margin-bottom:12px">Tarif</div>
+          <div style="font-size:14px;font-weight:700;color:#C9A84C;line-height:1.5">Sur demande</div>
+          <div style="font-size:9px;color:rgba(255,255,255,.4);margin-top:10px;line-height:1.6">Vols + frais inclus<br>Hébergement à charge<br>de l'établissement</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. DÉROULÉ DU PILOTE -->
+  <div class="section">
+    <div class="stag"><span class="stag-label">07 — Déroulé du pilote (3 semaines)</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+      <div style="background:#F7F4EF;border:1px solid #E8E2D8;padding:16px 18px">
+        <div style="font-size:11px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">① Configuration — J0</div>
+        <div style="font-size:11px;color:#8A7E72;margin-bottom:6px">1 à 2h — à distance</div>
+        <div style="font-size:12px;color:#4A3E32;line-height:1.6">Mise en place de l'arbre d'équipements, paramétrage des seuils d'alerte, activation de la plateforme GenTrack sur WhatsApp.</div>
+      </div>
+      <div style="background:#F7F4EF;border:1px solid #E8E2D8;padding:16px 18px">
+        <div style="font-size:11px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">② Formation équipes — J+1</div>
+        <div style="font-size:11px;color:#8A7E72;margin-bottom:6px">30 min — à distance</div>
+        <div style="font-size:12px;color:#4A3E32;line-height:1.6">Prise en main par les techniciens : réalisation des rondes, déclaration et prise en charge des interventions via WhatsApp.</div>
+      </div>
+      <div style="background:#F7F4EF;border:1px solid #E8E2D8;padding:16px 18px">
+        <div style="font-size:11px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">③ Lancement — J+2</div>
+        <div style="font-size:11px;color:#8A7E72;margin-bottom:6px">Terrain</div>
+        <div style="font-size:12px;color:#4A3E32;line-height:1.6">Pose des affiches QR code dans les zones clés (chambres, cuisine, réception). Les demandeurs peuvent signaler immédiatement.</div>
+      </div>
+      <div style="background:#1A1411;border:1px solid #1A1411;padding:16px 18px">
+        <div style="font-size:11px;font-weight:800;color:#C9A84C;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">④ Suivi post-lancement</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:6px">J+7 &amp; J+30</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.8);line-height:1.6">— Check-in J+7 : ajustements et questions équipes<br>— Revue valeur J+30 : bilan du pilote, décision de contractualisation<br>— Support continu tout au long du pilote</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. VALIDITE -->
+  <div class="section">
+    <div class="stag"><span class="stag-label">08 — Validité de l'offre</span></div>
+    <div class="valid-box" style="margin-top:12px">
+      <div class="valid-icon">📅</div>
+      <div>Cette proposition est valable jusqu'au <strong>15 décembre 2026</strong>. Passée cette date, les conditions tarifaires en vigueur au moment de la contractualisation s'appliqueront.</div>
+    </div>
+  </div>
+
+  <!-- 9. PROCHAINE ÉTAPE -->
+  <div class="section" style="border-bottom:none;padding-bottom:0">
+    <div class="stag"><span class="stag-label">09 — Prochaine étape</span></div>
+  </div>
+  <div style="padding:0 40px 24px">
+    <div class="next-box">
+      <div class="next-label">Prochaine étape</div>
+      <div class="next-text">
+        Répondez à cette proposition pour lancer le <strong>pilote gratuit de 3 semaines</strong>.<br>
+        La configuration est opérationnelle en 1 à 2h, vos techniciens font leur première ronde le lendemain.<br><br>
+        <span style="color:#C9A84C;font-weight:700">Wilfried TCHINDA</span><br>
+        📧 wilfried.gtm@gmail.com<br>
+        📱 +33 6 58 15 06 28<br>
+        🌐 gentrack.lovable.app
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. BON POUR ACCORD -->
+  <div class="sig-row">
+    <div class="sig-col">
+      <div class="sig-name">Pour Accor Hotels Group</div>
+      <p style="font-size:12px;color:#8A7E72">Vincent MUTEMBWA<br>Technical Director — Lubumbashi</p>
+      <div class="sig-line">Signature &amp; date</div>
+    </div>
+    <div class="sig-col">
+      <div class="sig-name">Pour GenTrack — The Wire.W</div>
+      <p style="font-size:12px;color:#8A7E72">Wilfried TCHINDA<br>Fondateur &amp; CEO</p>
+      <div class="sig-line">Signature &amp; date</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>
+      <div class="logo"><span class="gen">GEN</span><span class="track">TRACK</span></div>
+      <div style="font-size:9px;color:#8A7E72;margin-top:2px;letter-spacing:.08em;text-transform:uppercase">The Wire.W</div>
+    </div>
+    <div class="footer-meta">
+      Réf. GT-ACCOR-VM-2026-001<br>
+      gentrack.lovable.app · wilfried.gtm@gmail.com · +33 6 58 15 06 28
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// Hide "click to edit" hint in print
+document.querySelectorAll('[contenteditable]').forEach(el => {
+  el.addEventListener('focus', function(){
+    var hint = document.querySelector('.price-hint');
+    if(hint) hint.style.display = 'none';
+  });
+});
+</script>
+</body>
+</html>

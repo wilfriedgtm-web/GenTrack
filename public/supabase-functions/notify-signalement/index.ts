@@ -10,7 +10,7 @@ const SUPA_KEY    = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 const TWILIO_SID  = Deno.env.get('TWILIO_SID')               || '';
 const TWILIO_TOK  = Deno.env.get('TWILIO_TOKEN')             || '';
 const TWILIO_FROM = Deno.env.get('TWILIO_NUMBER')             || 'whatsapp:+19843418695';
-const BASE_URL    = 'https://gen-track.vercel.app';
+const BASE_URL    = 'https://gen-track.com';
 
 // ── DB helper ─────────────────────────────────────────────────────────────────
 async function db(table: string, opts: { query?: string; select?: string } = {}) {
@@ -22,6 +22,23 @@ async function db(table: string, opts: { query?: string; select?: string } = {})
   const text = await res.text();
   if (!text.trim()) return [];
   return JSON.parse(text);
+}
+
+// ── Groupe WhatsApp via Conversations API ─────────────────────────────────────
+async function sendToGroupe(conversationSid: string, message: string): Promise<void> {
+  if (!TWILIO_SID || !TWILIO_TOK) return;
+  const res = await fetch(
+    `https://conversations.twilio.com/v1/Conversations/${conversationSid}/Messages`,
+    {
+      method: 'POST',
+      headers: {
+        'Authorization': `Basic ${btoa(`${TWILIO_SID}:${TWILIO_TOK}`)}`,
+        'Content-Type':  'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({ Body: message, Author: 'GenTrack' }).toString(),
+    }
+  );
+  if (!res.ok) console.error('[notify-signalement] sendToGroupe error:', await res.text());
 }
 
 // ── WhatsApp — timeout 8s via Promise.race (AbortController non fiable sur Supabase) ──
@@ -101,11 +118,13 @@ async function sendNotifications(payload: any) {
 
   console.log(`notify: site=${site_id} ref=${ref_code} type=${type} internal=${!!signaleur_contact_id}`);
 
-  // ── Nom du site ─────────────────────────────────────────────────────────
-  let site_nom = '';
+  // ── Nom du site + groupe WhatsApp ───────────────────────────────────────
+  let site_nom  = '';
+  let groupeJid = '';
   if (site_id) {
-    const sites = await db('sites', { query: `&id=eq.${site_id}&limit=1`, select: 'nom' });
-    site_nom = Array.isArray(sites) && sites[0]?.nom ? sites[0].nom : '';
+    const sites = await db('sites', { query: `&id=eq.${site_id}&limit=1`, select: 'nom,whatsapp_groupe_jid' });
+    site_nom  = Array.isArray(sites) && sites[0]?.nom ? sites[0].nom : '';
+    groupeJid = Array.isArray(sites) && sites[0]?.whatsapp_groupe_jid ? sites[0].whatsapp_groupe_jid : '';
   }
 
   // ── Destinataires ────────────────────────────────────────────────────────
@@ -137,7 +156,19 @@ async function sendNotifications(payload: any) {
     }
   }
 
-  console.log(`notify: DONE — notif_signalement=true → ${dejaEnvoyes.size} envoyés`);
+  // ── Notification groupe WhatsApp (en plus des 1-à-1) ────────────────────
+  if (groupeJid) {
+    const msgGroupe =
+      `🚨 *Nouveau signalement — ${site_nom || 'GenTrack'}*\n` +
+      `${typeLabel}${equipement_nom ? ' — ' + equipement_nom : ''}` +
+      `${lieu ? '\n📍 ' + lieu : ''}` +
+      `${signale_par ? '\n👤 ' + signale_par : ''}` +
+      `\n\n📝 ${description}` +
+      `${ref_code ? '\n\n_Réf : *' + ref_code + '*\nRépondre *OK ' + ref_code + '* pour PEC_' : ''}`;
+    await sendToGroupe(groupeJid, msgGroupe);
+  }
+
+  console.log(`notify: DONE — notif_signalement=true → ${dejaEnvoyes.size} envoyés + groupe=${!!groupeJid}`);
 }
 
 // ── Handler ───────────────────────────────────────────────────────────────────

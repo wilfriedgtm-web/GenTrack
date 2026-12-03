@@ -9,12 +9,12 @@ const SUPA_KEY    = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 const TWILIO_SID  = Deno.env.get('TWILIO_SID')               || '';
 const TWILIO_TOKEN= Deno.env.get('TWILIO_TOKEN')              || '';
 const TWILIO_FROM = Deno.env.get('TWILIO_NUMBER')             || 'whatsapp:+19843418695';
-const APP_URL     = Deno.env.get('APP_URL')                   || 'https://gen-track.vercel.app';
+const APP_URL     = Deno.env.get('APP_URL')                   || 'https://gen-track.com';
 
 const VERCEL_PREVIEW_RE = /^https:\/\/gen-track(-[a-z0-9]+)*\.vercel\.app$/;
 
 function isAllowedOrigin(origin: string): boolean {
-  return origin === 'https://gen-track.vercel.app' || VERCEL_PREVIEW_RE.test(origin);
+  return origin === 'https://gen-track.com' || VERCEL_PREVIEW_RE.test(origin);
 }
 
 function corsHeaders(req: Request): Record<string, string> {
@@ -59,6 +59,22 @@ async function supaGet(table: string, query: string): Promise<any[]> {
   });
   if (!res.ok) return [];
   return await res.json();
+}
+
+async function sendToGroupe(conversationSid: string, message: string): Promise<void> {
+  if (!TWILIO_SID || !TWILIO_TOKEN) return;
+  const res = await fetch(
+    `https://conversations.twilio.com/v1/Conversations/${conversationSid}/Messages`,
+    {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Basic ' + btoa(`${TWILIO_SID}:${TWILIO_TOKEN}`),
+        'Content-Type':  'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({ Body: message, Author: 'GenTrack' }).toString(),
+    }
+  );
+  if (!res.ok) console.error('[notify-cloture] sendToGroupe error:', await res.text());
 }
 
 async function sendWA(to: string, message: string): Promise<void> {
@@ -122,9 +138,10 @@ serve(async (req) => {
     const typeLabel = TYPE_LABELS[sg.type] || sg.type || 'Intervention';
     const refCode   = sg.ref_code ? ` [${sg.ref_code}]` : '';
 
-    // Nom du site
-    const sites   = await supaGet('sites', `id=eq.${siteId}&select=nom&limit=1`);
-    const siteNom = sites[0]?.nom || 'Site inconnu';
+    // Nom du site + groupe WhatsApp
+    const sites   = await supaGet('sites', `id=eq.${siteId}&select=nom,whatsapp_groupe_jid&limit=1`);
+    const siteNom      = sites[0]?.nom || 'Site inconnu';
+    const groupeJid    = sites[0]?.whatsapp_groupe_jid || null;
 
     // Contacts du site : resp_tech + signaleur (si contact enregistré)
     const contacts = await supaGet(
@@ -193,6 +210,14 @@ serve(async (req) => {
       dejaEnvoyes.add(signaleurContact.whatsapp);
       await sendWA(signaleurContact.whatsapp, msgSignaleur);
       sent++;
+    }
+
+    // ── Notification groupe WhatsApp (si configuré) ───────────────────────────
+    if (groupeJid && sg.ref_code) {
+      const refLabel = sg.ref_code;
+      let msgGroupe = `✅ *${refLabel}* résolu par *${tech_nom}*`;
+      if (eqNom) msgGroupe += ` — ${eqNom}`;
+      await sendToGroupe(groupeJid, msgGroupe);
     }
 
     return new Response(

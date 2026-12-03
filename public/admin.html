@@ -203,7 +203,7 @@ tbody tr:hover { background: #faf9f6; }
 // ── CONSTANTS ──────────────────────────────────────────────
 const SUPA_URL = 'https://zbpoxjlkqxnqjzxohasq.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpicG94amxrcXhucWp6eG9oYXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MjM3ODAsImV4cCI6MjA5NzA5OTc4MH0.9-QyWgon93jGDo5QKMIh_-QbQZ_P9rQrYJnVxegJe7M';
-const BASE_URL = 'https://gen-track.vercel.app';
+const BASE_URL = 'https://gen-track.com';
 let _jwt = null; // JWT de session — remplace SUPA_KEY dans Authorization après login
 let _sb = null;  // client supabase-js (pour l'auth uniquement)
 const PLANS = { starter: 10000, business: 20000, pro: 50000 };
@@ -947,6 +947,10 @@ function openEditSite(siteId, clientId) {
       <div class="form-group"><label class="form-label">Heure du rappel (UTC)</label>
         <select class="form-input" id="es-heure-rappel">${opts}</select>
       </div>
+      <div class="form-group"><label class="form-label">Groupe WhatsApp JID <span style="font-weight:400;color:var(--text-muted)">(optionnel)</span></label>
+        <input class="form-input" id="es-groupe-jid" value="${esc(site.whatsapp_groupe_jid||'')}" placeholder="whatsapp:120363XXXXXXXXXX@g.us" />
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Si configuré, les rappels et alertes partent dans le groupe au lieu des messages individuels.</div>
+      </div>
     </div>
     <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-edit-site')">Annuler</button><button class="btn btn-primary" onclick="saveSite('${siteId}','${clientId}')">Enregistrer</button></div>
   </div>`);
@@ -965,6 +969,7 @@ async function saveSite(siteId, clientId) {
     locale: p.locale,
     timezone: p.timezone,
     heure_rappel: parseInt(document.getElementById('es-heure-rappel').value)||8,
+    whatsapp_groupe_jid: document.getElementById('es-groupe-jid').value.trim()||null,
   });
   closeModal('modal-edit-site'); toast('Site mis à jour'); await loadAll(); openClient(clientId,'sites');
 }

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenTrack — Alerte Énergie</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0D0D0F;color:#fff;min-height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* SCÈNE */
+.scene{width:100vw;height:100vh;position:relative;display:flex;align-items:center;justify-content:center}
+
+/* FOND AMBIANCE */
+.bg-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+
+/* HEADER */
+.top-bar{position:absolute;top:32px;left:50%;transform:translateX(-50%);text-align:center;z-index:10}
+.logo{font-size:18px;font-weight:900;letter-spacing:-.02em;margin-bottom:4px}
+.logo .gen{color:#fff}.logo .track{color:#C9A84C}
+.top-tag{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.18em}
+
+/* PHONES ROW */
+.phones{display:flex;gap:48px;align-items:center;position:relative;z-index:5;transform:scale(var(--phone-scale,1));transform-origin:center center}
+
+/* PHONE */
+.phone{width:240px;position:relative;flex-shrink:0}
+.phone-frame{border:7px solid #2A2A2D;border-radius:28px;overflow:hidden;background:#1A1A1E;box-shadow:0 24px 64px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
+.phone-label{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:rgba(255,255,255,.3);text-align:center;margin-top:12px;font-weight:700}
+
+/* STATUS BAR */
+.status-bar{background:#1A1A1E;padding:8px 16px 4px;display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.4)}
+
+/* RELEVE APP */
+.app-bar{background:#111113;padding:11px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.app-bar-icon{width:28px;height:28px;background:#C9A84C;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#1A1411;flex-shrink:0}
+.app-bar-title{font-size:12px;font-weight:700;color:#fff}
+.app-bar-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px}
+
+.app-body{background:#F5F4F0;padding:12px}
+.pole-card{background:#fff;border:1px solid #E8E2D8;border-radius:8px;padding:11px 13px;margin-bottom:9px}
+.pole-name{font-size:11px;font-weight:700;color:#1A1411;margin-bottom:2px}
+.pole-sub{font-size:10px;color:#8A7E72;margin-bottom:9px}
+.pole-input-row{display:flex;align-items:center;gap:7px}
+.pole-input{flex:1;border:1.5px solid #E8E2D8;border-radius:6px;padding:7px 10px;font-size:14px;font-weight:700;color:#1A1411;background:#fff;text-align:right;font-family:inherit;outline:none;transition:border-color .2s;min-width:0}
+.pole-input.typing{border-color:#C9A84C}
+.pole-input.alert{border-color:#C0392B;background:#FEF0EF}
+.pole-unit{font-size:11px;color:#8A7E72;font-weight:600;white-space:nowrap}
+.pole-seuil{font-size:10px;margin-top:5px;color:#8A7E72;transition:color .2s}
+.pole-seuil.warn{color:#C0392B;font-weight:700}
+
+.alert-banner{background:#FDECEA;border:1.5px solid #F5C6C1;border-radius:8px;padding:9px 12px;margin-bottom:9px;display:none;align-items:flex-start;gap:8px;font-size:11px;color:#C0392B;font-weight:600;line-height:1.4}
+.alert-banner.show{display:flex}
+.alert-banner-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+
+.send-btn{width:100%;background:#C9A84C;color:#1A1411;border:none;border-radius:8px;padding:12px;font-size:13px;font-weight:800;cursor:pointer;margin-top:4px;font-family:inherit;letter-spacing:.03em;transition:opacity .2s}
+.send-btn:disabled{opacity:.4}
+
+/* ARROW */
+.arrow-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transition:opacity .4s}
+.arrow-wrap.show{opacity:1}
+.arrow-line{width:2px;height:40px;background:linear-gradient(to bottom,rgba(201,168,76,.8),rgba(201,168,76,.2));margin:0 auto}
+.arrow-head{width:10px;height:10px;border-right:2px solid #C9A84C;border-bottom:2px solid #C9A84C;transform:rotate(45deg);margin:0 auto}
+.arrow-label{font-size:9px;color:#C9A84C;font-weight:700;text-transform:uppercase;letter-spacing:.12em;text-align:center;white-space:nowrap}
+
+/* WHATSAPP PHONE */
+.wa-topbar{background:#075E54;padding:10px 14px 8px;display:flex;align-items:center;gap:10px}
+.wa-back{font-size:14px;color:rgba(255,255,255,.7)}
+.wa-avatar{width:32px;height:32px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex-shrink:0}
+.wa-contact{flex:1}
+.wa-contact-name{font-size:13px;font-weight:700;color:#fff}
+.wa-contact-status{font-size:9px;color:rgba(255,255,255,.65)}
+.wa-body{background:#ECE5DD;padding:10px;min-height:240px;display:flex;flex-direction:column;gap:7px;position:relative}
+
+.wa-bubble{background:#fff;border-radius:8px 8px 8px 2px;padding:10px 12px;max-width:92%;font-size:11px;line-height:1.6;color:#2D2D2D;box-shadow:0 1px 2px rgba(0,0,0,.12);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.wa-bubble.show{opacity:1;transform:translateY(0)}
+.wa-bubble .wa-site{font-weight:800;color:#1A1411;font-size:12px;margin-bottom:4px}
+.wa-bubble .wa-alerte-badge{display:inline-block;background:#C0392B;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px;margin-bottom:6px;letter-spacing:.05em}
+.wa-bubble .wa-line{padding:3px 0;border-bottom:1px solid rgba(0,0,0,.05);display:flex;justify-content:space-between;gap:10px}
+.wa-bubble .wa-line:last-of-type{border:none}
+.wa-bubble .wa-action{color:#075E54;font-weight:700;font-size:11px;margin-top:6px}
+.wa-time{font-size:9px;color:#999;text-align:right;margin-top:4px}
+.wa-tick{color:#34B7F1;font-size:9px}
+
+.wa-typing{background:#fff;border-radius:8px 8px 8px 2px;padding:9px 14px;width:fit-content;display:none;align-items:center;gap:4px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.wa-typing.show{display:flex}
+.wa-dot{width:6px;height:6px;border-radius:50%;background:#999;animation:bounce 1.2s infinite}
+.wa-dot:nth-child(2){animation-delay:.2s}
+.wa-dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+
+/* STEP INDICATOR */
+.steps{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10}
+.step-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .3s,transform .3s}
+.step-dot.active{background:#C9A84C;transform:scale(1.3)}
+.step-dot.done{background:rgba(201,168,76,.4)}
+
+/* CAPTION */
+.caption{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);text-align:center;z-index:10;min-width:400px}
+.caption-text{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;transition:opacity .4s}
+.caption-text strong{color:#C9A84C}
+
+/* REPLAY */
+.replay-btn{position:absolute;bottom:24px;right:32px;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);color:#C9A84C;padding:7px 16px;font-size:11px;font-weight:700;cursor:pointer;border-radius:20px;font-family:inherit;letter-spacing:.05em;display:none;z-index:20;transition:background .2s}
+.replay-btn:hover{background:rgba(201,168,76,.25)}
+.replay-btn.show{display:block}
+
+/* CURSOR BLINK */
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.cursor{display:inline-block;width:1px;height:12px;background:#1A1411;animation:blink .8s infinite;vertical-align:middle;margin-left:1px}
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="bg-glow"></div>
+
+  <div class="top-bar">
+    <div class="logo"><span class="gen">GEN</span><span class="track">TRACK</span></div>
+    <div class="top-tag">Alerte dépassement consommation · Temps réel</div>
+  </div>
+
+  <div class="phones">
+
+    <!-- PHONE 1 — TECHNICIEN -->
+    <div class="phone" id="phone-tech">
+      <div class="phone-frame">
+        <div class="status-bar"><span>09:42</span><span>⚡ 🔋</span></div>
+        <div class="app-bar">
+          <div class="app-bar-icon">GT</div>
+          <div>
+            <div class="app-bar-title">Relevé énergie</div>
+            <div class="app-bar-sub">HLH · Hôtel Le Hameau</div>
+          </div>
+        </div>
+        <div class="app-body">
+
+          <div class="alert-banner" id="alert-banner">
+            <div class="alert-banner-icon">⚠️</div>
+            <div>Dépassement seuil détecté — alerte envoyée au responsable technique</div>
+          </div>
+
+          <!-- Pôle OK -->
+          <div class="pole-card">
+            <div class="pole-name">🔌 Pôle Général</div>
+            <div class="pole-sub">Compteur principal · kWh</div>
+            <div class="pole-input-row">
+              <input class="pole-input" id="input-general" value="1 240" readonly>
+              <div class="pole-unit">kWh</div>
+            </div>
+            <div class="pole-seuil ok" id="seuil-general">✓ Dans les limites (seuil max 1 500 kWh)</div>
+          </div>
+
+          <!-- Pôle ALERTE -->
+          <div class="pole-card">
+            <div class="pole-name">⚡ Pôle Cuisine</div>
+            <div class="pole-sub">Tableau électrique cuisine · kWh</div>
+            <div class="pole-input-row">
+              <input class="pole-input" id="input-cuisine" value="" readonly>
+              <div class="pole-unit">kWh</div>
+            </div>
+            <div class="pole-seuil" id="seuil-cuisine">Seuil max : 320 kWh/j</div>
+          </div>
+
+          <!-- Pôle OK -->
+          <div class="pole-card">
+            <div class="pole-name">💧 Eau froide</div>
+            <div class="pole-sub">Compteur eau froide · m³</div>
+            <div class="pole-input-row">
+              <input class="pole-input" id="input-eau" value="" readonly>
+              <div class="pole-unit">m³</div>
+            </div>
+            <div class="pole-seuil" id="seuil-eau">Seuil max : 18 m³/j</div>
+          </div>
+
+          <button class="send-btn" id="send-btn" disabled>Valider le relevé</button>
+        </div>
+      </div>
+      <div class="phone-label">Technicien · WhatsApp</div>
+    </div>
+
+    <!-- FLÈCHE -->
+    <div class="arrow-wrap" id="arrow">
+      <div class="arrow-label">Alerte<br>instantanée</div>
+      <div class="arrow-line"></div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- PHONE 2 — RESP TECH -->
+    <div class="phone" id="phone-resp">
+      <div class="phone-frame">
+        <div class="status-bar"><span>09:43</span><span>📶 🔋</span></div>
+        <div class="wa-topbar">
+          <div class="wa-back">‹</div>
+          <div class="wa-avatar">GT</div>
+          <div class="wa-contact">
+            <div class="wa-contact-name">GenTrack</div>
+            <div class="wa-contact-status">Assistant technique</div>
+          </div>
+        </div>
+        <div class="wa-body" id="wa-body">
+          <div class="wa-typing" id="wa-typing">
+            <div class="wa-dot"></div>
+            <div class="wa-dot"></div>
+            <div class="wa-dot"></div>
+          </div>
+          <div class="wa-bubble" id="wa-msg">
+            <div class="wa-alerte-badge">⚡ DÉPASSEMENT SEUIL</div>
+            <div class="wa-site">HLH · Hôtel Le Hameau</div>
+            <div class="wa-line"><span>Pôle Cuisine</span><span style="color:#C0392B;font-weight:700">412 kWh</span></div>
+            <div class="wa-line"><span>Seuil max</span><span>320 kWh/j</span></div>
+            <div class="wa-line"><span>Dépassement</span><span style="color:#C0392B;font-weight:700">+29% ⬆️</span></div>
+            <div class="wa-line"><span>Saisi par</span><span>Mamadou D.</span></div>
+            <div class="wa-action">📋 Voir le rapport complet →</div>
+            <div class="wa-time">09:43 <span class="wa-tick">✓✓</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label">Responsable Technique · WhatsApp</div>
+    </div>
+
+  </div>
+
+  <div class="caption">
+    <div class="caption-text" id="caption">Chargement…</div>
+  </div>
+
+  <div class="steps">
+    <div class="step-dot" id="dot-0"></div>
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+
+  <button class="replay-btn" id="replay-btn" onclick="startAnim()">↺ Rejouer</button>
+</div>
+
+<script>
+var inputCuisine = document.getElementById('input-cuisine');
+var inputEau     = document.getElementById('input-eau');
+var inputGeneral = document.getElementById('input-general');
+var seuilCuisine = document.getElementById('seuil-cuisine');
+var seuilEau     = document.getElementById('seuil-eau');
+var alertBanner  = document.getElementById('alert-banner');
+var sendBtn      = document.getElementById('send-btn');
+var arrow        = document.getElementById('arrow');
+var waTyping     = document.getElementById('wa-typing');
+var waMsg        = document.getElementById('wa-msg');
+var caption      = document.getElementById('caption');
+var replayBtn    = document.getElementById('replay-btn');
+
+function setDot(step){
+  for(var i=0;i<5;i++){
+    var d=document.getElementById('dot-'+i);
+    d.className='step-dot'+(i<step?' done':i===step?' active':'');
+  }
+}
+
+function setCaption(html){ caption.innerHTML=html; }
+
+var timers=[];
+function delay(fn,ms){ var t=setTimeout(fn,ms); timers.push(t); return t; }
+function clearAll(){ timers.forEach(clearTimeout); timers=[]; }
+
+function typeValue(input, value, duration, cb){
+  var chars=value.split('');
+  var i=0;
+  var interval=duration/chars.length;
+  input.className='pole-input typing';
+  var t=setInterval(function(){
+    if(i<chars.length){
+      input.value+=chars[i];
+      i++;
+    } else {
+      clearInterval(t);
+      if(cb) cb();
+    }
+  },interval);
+  timers.push(t);
+}
+
+function resetAll(){
+  inputCuisine.value='';
+  inputEau.value='';
+  inputCuisine.className='pole-input';
+  inputEau.className='pole-input';
+  seuilCuisine.className='pole-seuil';
+  seuilCuisine.textContent='Seuil max : 320 kWh/j';
+  seuilEau.className='pole-seuil';
+  seuilEau.textContent='Seuil max : 18 m³/j';
+  alertBanner.className='alert-banner';
+  sendBtn.disabled=true;
+  arrow.className='arrow-wrap';
+  waTyping.className='wa-typing';
+  waMsg.className='wa-bubble';
+  replayBtn.className='replay-btn';
+  setCaption('');
+  setDot(-1);
+}
+
+function startAnim(){
+  clearAll();
+  resetAll();
+
+  // STEP 0 — Intro
+  delay(function(){
+    setDot(0);
+    setCaption('Le technicien ouvre le relevé énergie du jour sur <strong>WhatsApp</strong>');
+  }, 400);
+
+  // STEP 1 — Saisie eau (OK)
+  delay(function(){
+    setDot(1);
+    setCaption('Il saisit les compteurs un par un — <strong>eau froide : 14 m³</strong>, dans les limites');
+    typeValue(inputEau,'14',900,function(){
+      inputEau.className='pole-input';
+      seuilEau.className='pole-seuil ok';
+      seuilEau.textContent='✓ Dans les limites (seuil max 18 m³/j)';
+    });
+  }, 2200);
+
+  // STEP 2 — Saisie cuisine (DÉPASSEMENT)
+  delay(function(){
+    setDot(2);
+    setCaption('Pôle Cuisine — il saisit <strong>412 kWh</strong>. Le seuil max est <strong>320 kWh</strong>…');
+    typeValue(inputCuisine,'412',1100,function(){
+      // Alerte visuelle immédiate
+      inputCuisine.className='pole-input alert';
+      seuilCuisine.className='pole-seuil warn';
+      seuilCuisine.textContent='⚠ Dépassement ! 412 kWh > seuil max 320 kWh (+29%)';
+      alertBanner.className='alert-banner show';
+      sendBtn.disabled=false;
+    });
+  }, 4800);
+
+  // STEP 3 — Flèche + typing WA
+  delay(function(){
+    setDot(3);
+    setCaption('<strong>Alerte instantanée</strong> — GenTrack envoie automatiquement un message WhatsApp au responsable technique');
+    arrow.className='arrow-wrap show';
+    delay(function(){
+      waTyping.className='wa-typing show';
+    }, 500);
+  }, 7200);
+
+  // STEP 4 — Message WA apparaît
+  delay(function(){
+    setDot(4);
+    waTyping.className='wa-typing';
+    waMsg.className='wa-bubble show';
+    setCaption('Le responsable reçoit le détail complet : pôle, valeur, dépassement, technicien — <strong>sans attendre la fin du relevé</strong>');
+  }, 9000);
+
+  // FIN — Replay
+  delay(function(){
+    replayBtn.className='replay-btn show';
+    setCaption('✅ De la saisie à l\'alerte — <strong>moins de 10 secondes</strong>');
+  }, 11200);
+}
+
+// Viewport-aware scaling — ensure both phones fit without clipping
+function setScale(){
+  var phonesEl = document.querySelector('.phones');
+  var totalW = 240 + 48 + 100 + 240; // phone + gap + arrow + phone ≈ 628px
+  var totalH = 520; // approx phone height
+  var padH = 180; // top-bar + caption + steps
+  var padW = 64;
+  var scaleW = Math.min(1, (window.innerWidth  - padW) / totalW);
+  var scaleH = Math.min(1, (window.innerHeight - padH) / totalH);
+  var scale  = Math.min(scaleW, scaleH);
+  document.documentElement.style.setProperty('--phone-scale', scale);
+}
+window.addEventListener('resize', setScale);
+setScale();
+
+// Lancer auto au chargement
+delay(startAnim, 600);
+</script>
+</body>
+</html>

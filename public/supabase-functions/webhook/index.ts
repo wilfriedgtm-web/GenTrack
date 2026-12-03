@@ -17,7 +17,7 @@ const TWILIO_TOKEN     = Deno.env.get('TWILIO_TOKEN')            || '';
 const TWILIO_FROM      = Deno.env.get('TWILIO_NUMBER')           || 'whatsapp:+19843418695';
 const PROSPECT_NOTIFY  = Deno.env.get('PROSPECT_NOTIFY_NUMBER')  || '';
 const WEBHOOK_URL      = Deno.env.get('WEBHOOK_URL')             || '';
-const BASE_URL         = 'https://gen-track.vercel.app';
+const BASE_URL         = 'https://gen-track.com';
 
 // ── Supabase Storage — URL signée (bucket privé) ─────────────────────────────
 async function getSignedUrl(path: string, expiresIn = 31536000): Promise<string | null> {
@@ -550,7 +550,7 @@ async function sendRapportRonde(rondeId: string, phone: string, techNom: string,
     groupLines[typeNom].push(ligne.trim());
   }
 
-  const lienRapport = `https://gen-track.vercel.app/rapport-ronde.html?ronde_id=${rondeId}`;
+  const lienRapport = `https://gen-track.com/rapport-ronde.html?ronde_id=${rondeId}`;
   let résumé = `✅ *Ronde ${frequence} terminée — ${siteNom}*\n_${today} · ${heure} · ${techNom}_\n\n`;
   résumé += `📊 ${rondeEquipements.length} équipement(s) validé(s)`;
   if (anomalies.length > 0) { résumé += `\n⚠️ ${anomalies.length} anomalie(s) : `; résumé += anomalies.map(a => a.equip).join(', '); }
@@ -1501,7 +1501,7 @@ async function handleStates(phone: string, msg: string, bodyText: string, contac
       .filter(Boolean)
       .filter((s: any, idx: number, arr: any[]) => arr.findIndex((x: any) => x.id === s.id) === idx); // dédoublonner
 
-    const appUrl = Deno.env.get('APP_URL') || 'https://gen-track.vercel.app';
+    const appUrl = Deno.env.get('APP_URL') || 'https://gen-track.com';
 
     // PEC uniquement pour les ouverts
     const ouvertChosen = chosen.filter((s: any) => s.statut === 'ouvert');
@@ -1564,7 +1564,7 @@ async function handleStates(phone: string, msg: string, bodyText: string, contac
     // n === 4 et hasReleve : envoyer lien du dernier relevé horaire
     if (n === 4 && hasReleve) {
       const h = dernierReleve.validated_at ? new Date(dernierReleve.validated_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Dakar' }) : '—';
-      const releveUrl = `https://gen-track.vercel.app/releve.html?token=${dernierReleve.id}`;
+      const releveUrl = `https://gen-track.com/releve.html?token=${dernierReleve.id}`;
       return sendWA(phone, `📊 *Dernier relevé horaire du jour*\n*${sd.site_nom}* · validé à ${h}${dernierReleve.nb_valeurs ? ` · ${dernierReleve.nb_valeurs} valeurs` : ''}\n\n🔗 ${releveUrl}`);
     }
   }
@@ -2203,7 +2203,7 @@ async function handleMessage(from: string, bodyText: string, mediaUrl: string = 
         await setSession(phone, 'idle', { active_site_id: sd.active_site_id || siteIdSig });
       }
       const siteInfo = siteNomSig ? `\n📍 *${siteNomSig}*` : '';
-      const appUrlPec = Deno.env.get('APP_URL') || 'https://gen-track.vercel.app';
+      const appUrlPec = Deno.env.get('APP_URL') || 'https://gen-track.com';
       const rapportUrlPec = `${appUrlPec}/rapport.html?sg=${sig.id}`;
       const rondeNote = rondeStates.includes(state) ? `\n_Votre ronde continue._\n\n` : `\n\n`;
       const photoMention = sig.photo_url ? ` (photo incluse)` : '';
@@ -2306,7 +2306,7 @@ async function handleMessage(from: string, bodyText: string, mediaUrl: string = 
           const siteRawSig = await db('sites', { query: `&id=eq.${siteIdSig}&limit=1`, select: 'nom' });
           siteNomSig = Array.isArray(siteRawSig) && siteRawSig[0] ? siteRawSig[0].nom : '';
         }
-        const appUrl = Deno.env.get('APP_URL') || 'https://gen-track.vercel.app';
+        const appUrl = Deno.env.get('APP_URL') || 'https://gen-track.com';
         const rapportUrl = `${appUrl}/rapport.html?sg=${sig.id}`;
         await setSession(phone, 'idle', { active_site_id: sd.active_site_id || siteIdSig });
         const siteInfo = siteNomSig ? `📍 *${siteNomSig}*\n` : '';

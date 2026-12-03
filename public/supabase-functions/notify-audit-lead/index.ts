@@ -18,7 +18,7 @@ const VERCEL_PREVIEW_RE = /^https:\/\/gen-track(-[a-z0-9]+)*\.vercel\.app$/;
 
 function isAllowedOrigin(origin: string): boolean {
   return (
-    origin === 'https://gen-track.vercel.app' ||
+    origin === 'https://gen-track.com' ||
     VERCEL_PREVIEW_RE.test(origin) ||
     origin === 'http://localhost:3000'
   );

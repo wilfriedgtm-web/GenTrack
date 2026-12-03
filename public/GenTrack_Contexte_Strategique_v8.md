@@ -7,7 +7,7 @@
 | **Zone géographique** | Afrique francophone subsaharienne |
 | **Siège** | Dakar, Sénégal |
 | **Repo GitHub** | wilfriedgtm-web/GenTrack · branche main |
-| **Version** | v8.0 — Novembre 2026 |
+| **Version** | v9.0 — Novembre 2026 |
 
 # **Sommaire**
 
@@ -171,6 +171,10 @@ Page `signalement.html` accessible via QR code — réception, gardien, restaura
 - **API ouverte** — intégration ERP (SAP, Sage) et connexion entrante depuis GMAOs existants
 - **Intelligence artificielle** — prédiction de pannes à partir des tendances terrain (relevés compteurs, fréquence des pannes)
 
+### **Différé — sur demande client (backlog)**
+
+- **Tournées Préventives Parc (équipements de zone)** — Permettre au resp_tech de programmer des passages préventifs sur le parc d'équipements de zone (clims, TVs, cuisine, etc.). Workflow conçu : template tournée (sélection depuis `equipements_zone`) → planification passage (date + tech/prestataire) → fiche mobile de checklist (style rapport.html, item par item) → rapport auto → historique par tournée et par équipement. Tables prévues : `tournees_parc`, `tournees_parc_equipements`, `passages_parc`, `passages_parc_items`. Les signalements créés depuis un passage portent un champ nullable `passage_id`. **Différé car** : un passage peut couvrir 10 à 50 équipements → l'UX mobile de checklist à grande échelle doit être soigneusement conçue ; aucune demande client active à ce jour. À implémenter dès qu'un client l'exprime.
+
 ---
 
 # **3. Architecture Technique**
@@ -296,34 +300,71 @@ Paramétrage, cartographie équipements et formation inclus. Aucune installation
 
 # **5. Marketing & Communication**
 
-## **Positionnement**
+## **Positionnement — v9 (Novembre 2026)**
 
-**GenTrack est une GMAO où la maintenance naît des données que vos équipes produisent déjà.**
+### **Pitch central**
 
-Pas un outil de plus à former. Pas un formulaire de plus à remplir. Une plateforme qui part de ce que font déjà vos techniciens — envoyer des messages sur WhatsApp — et en fait une base de données de maintenance intelligente.
+> *"GenTrack, c'est l'outil de maintenance hôtelière directement sur WhatsApp, qui permet au directeur et responsable technique de centraliser leurs données de pilotage — interventions, rondes, énergie — sans s'éparpiller, tout en restant simple pour ceux qui les rentrent : les techniciens."*
 
-La donnée terrain produit la maintenance. Pas l'inverse.
+### **Tagline interne (angle différenciateur)**
 
-## **Ligne de communication**
+> *"Le GMAO que vos techniciens utiliseront vraiment."*
 
-> *"La maintenance naît du terrain."*
+### **Tagline externe (accroche prospect)**
+
+> *"La maintenance que votre GMAO ne verra jamais."*
+
+---
+
+### **Règles de discours commercial**
+
+| Règle | Raison |
+| --- | --- |
+| **Ne pas s'appeler "GMAO" dans le pitch** | Le mot GMAO porte un biais négatif chez les resp. techs qui en ont essayé un — trop lourd, jamais adopté. Aucun concurrent direct ne s'appelle GMAO. |
+| **Utiliser "solution de maintenance" ou "outil de maintenance"** | Neutre, compréhensible, sans projection négative. |
+| **Garder "GMAO" pour le SEO uniquement** | Pages de comparaison, balises méta, contenu blog. |
+| **Différenciateur n°1 : WhatsApp natif** | Ni DimoMaint, ni HotelKit, ni e.tis ne tournent sur WhatsApp. C'est l'angle mort total du marché. |
+| **Différenciateur n°2 : zéro app** | Les techniciens utilisent ce qu'ils connaissent déjà — aucune formation, aucun onboarding. |
+| **Ne pas promettre "zéro panne"** | Fausse promesse. L'outcome réel est la visibilité en temps réel, pas l'élimination des pannes. |
+| **Ne pas promettre "alimentation de votre GMAO"** | GenTrack ne s'intègre pas aux GMAOs existants aujourd'hui. |
+
+---
+
+### **Analyse concurrence (Novembre 2026)**
+
+| Solution | App requise | WhatsApp | Positionnement |
+| --- | --- | --- | --- |
+| DimoMaint | ✓ iOS/Android | ✗ | "Logiciel de maintenance" — Europe, process-heavy |
+| Thaïs | ✓ App requise | ✗ | GMAO hôtelière France |
+| HotelKit | ✓ iOS/Android | ✗ | "Plateforme opérationnelle" — 4000 hôtels, international |
+| e.tis / Maintotel | Web uniquement | ✗ | Réclamations + préventif — France |
+| **GenTrack** | **✗ Zéro app** | **✓ Natif** | Afrique · WhatsApp-first · adoption naturelle |
+
+**Avantage décisif** : aucun concurrent n'utilise WhatsApp. GenTrack gagne sur l'adoption, pas sur les fonctionnalités.
+
+---
 
 ## **Messages clés par cible**
 
-**Directeur Technique :**
-"Sachez exactement quand chaque équipement doit être maintenu — pas selon un calendrier théorique, mais selon les heures réelles de fonctionnement que vos techniciens relèvent chaque jour."
+**Directeur Technique (décideur principal) :**
+> "Vos techniciens font déjà leur ronde — ils envoient juste leurs comptes-rendus sur WhatsApp au lieu de les saisir dans un outil. GenTrack centralise tout ça automatiquement : vous voyez les interventions, les rondes et les consommations en temps réel, sans demander à votre équipe de changer ses habitudes."
 
 **Directeur Général / Directeur Opérations :**
-"Un tableau de bord unique pour savoir, en temps réel, l'état de tous vos équipements critiques — sur tous vos sites, depuis votre téléphone."
+> "Un seul tableau de bord pour savoir, en temps réel, l'état de tous vos équipements critiques — sur tous vos sites. Vos responsables techniques arrêtent de vous appeler pour vous dire ce qui s'est passé. Vous voyez directement."
 
 **Responsable Technique :**
-"Fini les tableurs Excel et les notifications WhatsApp perdues. Vos rondes, vos plans de maintenance et vos prestataires dans un seul outil, accessible depuis votre téléphone."
+> "Fini les signalements perdus sur WhatsApp perso, les rondes sur papier et les emails au prestataire sans réponse. Tout passe par GenTrack — vos techniciens sur WhatsApp, vous sur le dashboard. Chaque intervention tracée, chaque plan de maintenance à jour automatiquement."
+
+**Face à un prospect qui a déjà un GMAO :**
+> "Votre GMAO gère vos interventions planifiées — GenTrack capture ce qu'il ne voit pas : les rondes quotidiennes, les signalements terrain en temps réel, les relevés énergie. Pas besoin de remplacer ce que vous avez. GenTrack comble l'angle mort."
+
+---
 
 ## **Canaux prioritaires**
 
-- **LinkedIn** — études de cas, chiffres terrain, conseils maintenance
-- **WhatsApp Business** — démo en direct via le bot GenTrack
-- **Landing page** — formulaire démo, témoignages clients
+- **LinkedIn** — études de cas, chiffres terrain (99% conformité rondes Azalaï, anomalie -8°C détectée), conseils maintenance
+- **WhatsApp Business** — démo en direct via le bot GenTrack (le différenciateur s'explique par lui-même)
+- **Landing page** — formulaire démo, témoignages clients, comparaison concurrence
 
 ---
 
